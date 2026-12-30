@@ -5,6 +5,8 @@
 **当前基线：v5.4.0｜2026-10-07**  
 **参赛方向：2026 AIC 第八届全球校园人工智能算法精英大赛｜算法创新赛｜AI+场景创新**
 
+> **仓库定位**：本仓库是芯造天工 v5.4.0 的项目档案与版本索引，包含文档、比赛资料索引、历史版本说明与发布校验记录。完整源码、可执行程序、PDF/PPTX 与较大数据文件未入库，详见 [SOURCE_MIGRATION.md](SOURCE_MIGRATION.md)。
+
 ## 项目定位
 
 芯造天工把生成式 AI 放进一个需要工程约束、证据和拒绝机制的真实硬件开发场景。
@@ -47,42 +49,32 @@ v5.4.0 的回归要求：
 ## 仓库结构
 
 ```text
-├─ 01_程序/                  # 当前 v5.4.0 运行内核
-├─ 02_使用与演示/             # 运行手册、AI 接入、硬件演示
-├─ 03_比赛提交资料/            # 唯一最终提交集 + 可编辑材料
-├─ 04_开发与测试/              # 历史源码、验证脚本、审计、截图证据
-├─ 05_发布与完整追溯/           # manifests、Git bundle、运行记录、checksum
-├─ docs/                     # 总览、架构、版本、证据台账、限制
-├─ .github/workflows/        # 自动工程检查
+├─ docs/                     # 项目状态、架构、版本历史、证据台账、仓库结构与测试说明
+├─ competition/2026-AIC/     # 比赛提交资料索引与边界说明
+├─ history/                  # 历史版本说明（v5.3.6、v5.4.0）
+├─ releases/                 # 发布记录与 SHA-256 校验值
+├─ scripts/check_docs.py     # 文档与本地链接检查脚本
+├─ .github/workflows/        # CI 自动运行文档检查
 ├─ CHANGELOG.md
 ├─ CONTRIBUTING.md
 ├─ SECURITY.md
-└─ 一键启动芯造天工.* / 验证芯造天工.*
+└─ SOURCE_MIGRATION.md       # 源码与二进制材料的归档状态
 ```
 
 ## 运行
 
-Windows：双击根目录 `一键启动芯造天工.bat`
+本仓库不包含源码与启动脚本。完整交付包 `芯造天工_v5.4.0_GitHub整理版.zip`（SHA-256 见 [SOURCE_MIGRATION.md](SOURCE_MIGRATION.md)）解压后：
 
-macOS / Linux：
+- Windows：双击根目录 `一键启动芯造天工.bat`
+- macOS / Linux：`./一键启动芯造天工.sh`
+- 默认地址：`http://127.0.0.1:8765`
+- 完整验证：`./04_开发与测试/02_验证脚本/run_full_validation.sh`
 
-```bash
-./一键启动芯造天工.sh
-```
-
-默认地址：`http://127.0.0.1:8765`
-
-完整验证：
-
-```bash
-./04_开发与测试/02_验证脚本/run_full_validation.sh
-```
-
-Windows 也可直接双击 `验证芯造天工.bat`。
+本地交付包的目录说明见 [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md)。
 
 ## 当前验证口径
 
-整理后的 v5.4.0 仍通过 83/83 单元测试、Competition Release Smoke、Python compileall、JavaScript syntax check 以及完整专项验证；接线文档和 MCU 专项也保留原始回归记录。
+以下为本地完整交付包的验证记录（源码未入库）：整理后的 v5.4.0 通过 83/83 单元测试、Competition Release Smoke、Python compileall、JavaScript syntax check 以及完整专项验证；接线文档和 MCU 专项也保留原始回归记录。
 
 这些全部属于工程实现验证。真实用户数量、用户节省时间、企业试点收益等必须有独立原始证据，见 `docs/EVIDENCE_LEDGER.md`。
 
@@ -99,7 +91,7 @@ Windows 也可直接双击 `验证芯造天工.bat`。
 
 ## 历史版本
 
-历史 tag 从 v5.0.0-fused 到 v5.3.6-final-release，完整信息见 `docs/VERSION_HISTORY_DETAILED.md`；原始 Git bundle 在 `05_发布与完整追溯/02_Git完整历史/`。
+当前基线已打 tag `v5.4.0`。更早版本（v5.0.0-fused 到 v5.3.6-final-release）的记录见 `docs/VERSION_HISTORY_DETAILED.md` 与 `releases/`；原始 Git bundle 保存在本地交付包 `05_发布与完整追溯/02_Git完整历史/`，未入库。
 
 v5.4.0 是基于 v5.3.6 历史工程基线做的比赛收口版本，不改写历史 bundle。
 

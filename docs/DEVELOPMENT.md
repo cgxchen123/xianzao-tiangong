@@ -1,5 +1,7 @@
 # 开发说明
 
+> 说明：本仓库只包含档案与文档，不包含源码；以下命令适用于本地完整交付包（见 [SOURCE_MIGRATION.md](../SOURCE_MIGRATION.md)）。
+
 ## 本地环境
 
 建议使用 Python 3.11+；以当前 `01_程序/requirements.txt` 与运行脚本为准。

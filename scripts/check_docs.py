@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Documentation checks for the XinZaoTianGong archive repository."""
+
+import re
+import sys
+from pathlib import Path
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parent.parent
+
+REQUIRED_FILES = (
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE",
+    "SOURCE_MIGRATION.md",
+    "docs/REPOSITORY_STATUS.md",
+    "docs/REPOSITORY_LAYOUT.md",
+    "docs/DEVELOPMENT.md",
+    "competition/2026-AIC/README.md",
+    "history/README.md",
+    "releases/README.md",
+)
+LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+FENCE_RE = re.compile(r"^(`{3,}|~{3,}).*?^\1\s*$", re.S | re.M)
+INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+
+
+def local_links(text):
+    text = FENCE_RE.sub("", text)
+    text = INLINE_CODE_RE.sub("", text)
+    links = []
+    for target in LINK_RE.findall(text):
+        target = target.strip()
+        if target.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        links.append(target)
+    return links
+
+
+def main():
+    errors = []
+
+    for rel in REQUIRED_FILES:
+        if not (ROOT / rel).is_file():
+            errors.append(f"missing required file: {rel}")
+
+    markdown_files = sorted(ROOT.rglob("*.md"))
+    checked = 0
+    for path in markdown_files:
+        if ".git" in path.parts:
+            continue
+        text = path.read_text(encoding="utf-8")
+        for target in local_links(text):
+            path_part = unquote(target.split("#")[0])
+            if not path_part:
+                continue
+            resolved = (path.parent / path_part).resolve()
+            if not resolved.exists():
+                errors.append(f"{path.relative_to(ROOT)}: broken link {target}")
+            checked += 1
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    if "v5.4.0" not in readme:
+        errors.append("README.md: current baseline v5.4.0 not mentioned")
+    if "## v5.4.0" not in changelog:
+        errors.append("CHANGELOG.md: missing v5.4.0 section")
+
+    for path in markdown_files:
+        if ".git" in path.parts:
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "cgxchen123/-" in text:
+            errors.append(f"{path.relative_to(ROOT)}: stale repository name cgxchen123/-")
+
+    if errors:
+        print(f"FAIL: {len(errors)} issue(s)")
+        for error in errors:
+            print(" -", error)
+        return 1
+
+    print(f"OK: {len(REQUIRED_FILES)} required files present, {checked} local links checked")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
