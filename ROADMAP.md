@@ -1,0 +1,65 @@
+# 路线图（ROADMAP）
+
+当前基线：v5.4.0（2026-10-07）
+
+仓库定位：芯造天工 v5.4.0 的项目档案与版本索引，只保存 UTF-8 文本档案；源码、可执行程序与较大数据文件未入库，详见 [SOURCE_MIGRATION.md](SOURCE_MIGRATION.md)。
+
+本文件是仓库的总入口：产品路线与 [docs/ROADMAP.md](docs/ROADMAP.md) 保持一致，同时列出档案仓库本身的维护计划。
+
+## 产品路线
+
+### P0：比赛前
+
+- 普通大模型对照实验
+- 真实学生用户试用
+- 真实硬件闭环演示
+- 完整匿名材料检查
+
+### P1：比赛后
+
+- KiCad / EDA 导出接口
+- 更细粒度器件证据链
+- 更系统的 Datasheet 解析与人工复核界面
+- 用户反馈 → 失败模式库
+
+### P2：长期
+
+- 仿真工具链联动
+- PCB / 原理图一致性检查
+- 更多 MCU / 电源 / 外设知识库
+
+详细说明见 [docs/ROADMAP.md](docs/ROADMAP.md) 与 [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。
+
+## 档案仓库维护计划
+
+### 已完成
+
+- 仓库更名为 `cgxchen123/xianzao-tiangong`，整理项目档案、版本历史、比赛提交地图与证据台账。
+- 建立文档检查 CI（`scripts/check_docs.py`）：必需文件存在性、本地链接有效性、基线版本号与旧仓库名检查。
+- 发布 v5.4.0 基线 tag 与发布校验记录（[releases/2026-10-07-v5.4.0](releases/2026-10-07-v5.4.0)）。
+
+### 持续维护
+
+- 每次新增或修改文档后运行 `python scripts/check_docs.py`，保持本地链接与必需文件检查通过。
+- 新版本发布时同步更新 [CHANGELOG.md](CHANGELOG.md)、[docs/VERSION_HISTORY_DETAILED.md](docs/VERSION_HISTORY_DETAILED.md)、[history/](history/README.md)、[releases/](releases/README.md) 与 [docs/EVIDENCE_LEDGER.md](docs/EVIDENCE_LEDGER.md)。
+- 对外结论保持真实性原则：事实是什么、证据在哪里、证据只支持到什么范围；没有原始证据的数据统一写「待验证」。
+
+### 目标状态
+
+- 具备真实文件写入能力后，把当前源码与大文件逐步入库，并记录对应 commit/tree/tag（当前只记录本地整理版 ZIP 的 SHA-256，不声称 ZIP 已作为 GitHub 文件存在）。
+
+## 版本规则
+
+- 版本号必须与实际交付内容对应，禁止「为了好看」跳版本。
+- 修复类版本写明复现输入、错误行为、修复行为和回归测试。
+- 比赛材料变化不能伪装成算法能力变化。
+- 新增能力必须同时更新能力边界和验证证据。
+
+## 相关文档
+
+- [README.md](README.md)：项目定位、仓库结构与验证口径
+- [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)：项目状态与当前最大短板
+- [docs/ROADMAP.md](docs/ROADMAP.md)：产品路线详细版
+- [docs/EVIDENCE_LEDGER.md](docs/EVIDENCE_LEDGER.md)：证据台账
+- [docs/RELEASE_POLICY.md](docs/RELEASE_POLICY.md)：发布规则
+- [SOURCE_MIGRATION.md](SOURCE_MIGRATION.md)：源码迁移与归档状态

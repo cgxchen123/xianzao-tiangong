@@ -55,6 +55,7 @@ v5.4.0 的回归要求：
 ├─ releases/                 # 发布记录与 SHA-256 校验值
 ├─ scripts/check_docs.py     # 文档与本地链接检查脚本
 ├─ .github/workflows/        # CI 自动运行文档检查
+├─ ROADMAP.md                # 产品路线与档案维护计划（总入口）
 ├─ CHANGELOG.md
 ├─ CONTRIBUTING.md
 ├─ SECURITY.md
