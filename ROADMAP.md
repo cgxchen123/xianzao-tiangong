@@ -47,6 +47,7 @@
 - 为 `scripts/check_docs.py` 增加主题索引重复条目检查（`check_index_duplicates`）：`docs/INDEX_BY_TOPIC.md` 同一文档不得重复列出（路径归一化后比较）；补 3 项测试（共 36 项）。
 - 为 `scripts/check_docs.py` 增加 CHANGELOG 与历史归档一致性检查（`check_changelog_archives`）：每个 `history/` 版本目录必须在 `CHANGELOG.md` 有对应 `## vX.Y.Z — YYYY-MM-DD` 标题且日期一致，每个 CHANGELOG 版本必须有对应 `history/` 目录，版本按日期倒序排列；补 5 项测试（共 41 项）。
 - 为 `scripts/check_docs.py` 增加发布归档说明检查（`check_release_readme`）：`releases/README.md` 的「当前版本」必须等于最新 `history/` 版本，且该版本必须有对应 `releases/` 目录；补 4 项测试（共 45 项）。
+- 为 `scripts/check_docs.py` 增加 README 文档索引完整性检查（`check_readme_doc_index`）：README「文档索引」小节列出的 `docs/*.md` 链接必须与 `docs/` 下全部 Markdown 文件一一对应；补 4 项测试（共 49 项）。
 - README 增加「文档索引」小节；`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为 Markdown 链接，纳入 `scripts/check_docs.py` 的本地链接校验。
 
 ### 持续维护

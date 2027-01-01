@@ -241,6 +241,23 @@ def check_changelog_archives(changelog, history_dirs):
     return errors
 
 
+def check_readme_doc_index(readme, docs_files):
+    match = re.search(r"^### 文档索引\s*$(.*?)^## ", readme, re.S | re.M)
+    if not match:
+        return ["README.md: missing 文档索引 section"]
+    linked = set()
+    for target in local_links(match.group(1)):
+        rel = unquote(target.split("#")[0])
+        if rel.startswith("docs/") and rel.endswith(".md"):
+            linked.add(rel[len("docs/"):])
+    errors = []
+    for name in sorted(set(docs_files) - linked):
+        errors.append(f"README.md: 文档索引 missing docs/{name}")
+    for name in sorted(linked - set(docs_files)):
+        errors.append(f"README.md: 文档索引 links unknown docs/{name}")
+    return errors
+
+
 def check_release_readme(release_readme, history_dirs, release_dirs):
     errors = []
     match = re.search(r"当前版本：(v\S+)", release_readme)
@@ -304,6 +321,8 @@ def main():
     errors.extend(check_changelog_archives(changelog, history_dirs))
     release_readme = (ROOT / "releases/README.md").read_text(encoding="utf-8")
     errors.extend(check_release_readme(release_readme, history_dirs, release_dirs))
+    docs_files = sorted(p.name for p in (ROOT / "docs").glob("*.md"))
+    errors.extend(check_readme_doc_index(readme, docs_files))
 
     for path in markdown_files:
         if ".git" in path.parts:

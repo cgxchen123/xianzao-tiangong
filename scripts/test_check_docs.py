@@ -292,5 +292,31 @@ class ReleaseReadmeTests(unittest.TestCase):
         )
 
 
+class ReadmeDocIndexTests(unittest.TestCase):
+    def make_readme(self, links):
+        lines = "\n".join(f"- [{name}](docs/{name})" for name in links)
+        return f"# demo\n\n### 文档索引\n\n{lines}\n\n## 当前验证口径\n"
+
+    def test_matching_doc_index_passes(self):
+        readme = self.make_readme(["TESTING.md", "DEVELOPMENT.md"])
+        self.assertEqual(
+            cd.check_readme_doc_index(readme, ["DEVELOPMENT.md", "TESTING.md"]), []
+        )
+
+    def test_missing_doc_reported(self):
+        readme = self.make_readme(["TESTING.md"])
+        errors = cd.check_readme_doc_index(readme, ["DEVELOPMENT.md", "TESTING.md"])
+        self.assertEqual(errors, ["README.md: 文档索引 missing docs/DEVELOPMENT.md"])
+
+    def test_unknown_doc_reported(self):
+        readme = self.make_readme(["TESTING.md", "OLD.md"])
+        errors = cd.check_readme_doc_index(readme, ["TESTING.md"])
+        self.assertEqual(errors, ["README.md: 文档索引 links unknown docs/OLD.md"])
+
+    def test_missing_section_reported(self):
+        errors = cd.check_readme_doc_index("# demo\n\n## 用法\n", ["TESTING.md"])
+        self.assertEqual(errors, ["README.md: missing 文档索引 section"])
+
+
 if __name__ == "__main__":
     unittest.main()
