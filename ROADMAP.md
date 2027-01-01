@@ -42,6 +42,7 @@
 - 为 `scripts/check_docs.py` 增加 ROADMAP 基线检查（`check_roadmap_baseline`）并补 2 项测试（共 16 项）。
 - 为 `scripts/check_docs.py` 增加版本归档一致性检查（`check_version_archives`）：`history/` 版本目录必须有 `README.md` 且按目录日期列入 `docs/INDEX_BY_DATE.md`，`releases/` 目录必须有对应 `history/` 目录；补 5 项测试（共 21 项）。
 - 为 `scripts/check_docs.py` 增加历史版本表一致性检查（`check_history_versions`）：`docs/HISTORY_INDEX.md` 与 `docs/VERSION_HISTORY_DETAILED.md` 的版本标记集合必须一致且都包含当前基线 v5.4.0；补 4 项测试（共 25 项）。
+- 为 `scripts/check_docs.py` 增加历史归档 README 一致性检查（`check_history_readme`）：`history/README.md` 的「已确认版本」条目与 `history/` 目录一一对应，日期一致、版本前缀匹配、无多余条目；补 4 项测试（共 29 项）。
 - README 增加「文档索引」小节；`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为 Markdown 链接，纳入 `scripts/check_docs.py` 的本地链接校验。
 
 ### 持续维护

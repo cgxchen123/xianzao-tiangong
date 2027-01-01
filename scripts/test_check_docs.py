@@ -173,5 +173,31 @@ class HistoryVersionTests(unittest.TestCase):
         self.assertIn("docs/VERSION_HISTORY_DETAILED.md: current baseline v5.4.0 not listed", errors)
 
 
+class HistoryReadmeTests(unittest.TestCase):
+    def test_matching_entries_pass(self):
+        readme = (
+            "- 2026-09-29 · v5.3.6-final-release：正式交付基线。\n"
+            "- 2026-10-07 · v5.4.0：AI+场景创新比赛整合基线。\n"
+        )
+        dirs = ["2026-09-29-v5.3.6", "2026-10-07-v5.4.0"]
+        self.assertEqual(cd.check_history_readme(readme, dirs), [])
+
+    def test_missing_entry_reported(self):
+        readme = "- 2026-09-29 · v5.3.6-final-release：正式交付基线。\n"
+        dirs = ["2026-09-29-v5.3.6", "2026-10-07-v5.4.0"]
+        errors = cd.check_history_readme(readme, dirs)
+        self.assertIn("history/README.md: missing 2026-10-07 entry for 2026-10-07-v5.4.0", errors)
+
+    def test_version_mismatch_reported(self):
+        readme = "- 2026-09-29 · v5.5.0：x\n"
+        errors = cd.check_history_readme(readme, ["2026-09-29-v5.3.6"])
+        self.assertIn("history/README.md: 2026-09-29 lists v5.5.0 but directory is 2026-09-29-v5.3.6", errors)
+
+    def test_extra_entry_reported(self):
+        readme = "- 2026-10-01 · v5.4.1：x\n"
+        errors = cd.check_history_readme(readme, ["2026-09-29-v5.3.6"])
+        self.assertIn("history/README.md: 2026-10-01 entry has no matching history/ directory", errors)
+
+
 if __name__ == "__main__":
     unittest.main()

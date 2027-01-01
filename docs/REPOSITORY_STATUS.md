@@ -23,6 +23,7 @@
 - ROADMAP 基线检查：`scripts/check_docs.py` 校验 `ROADMAP.md` 写明当前基线 v5.4.0，与 README/CHANGELOG 基线检查保持一致
 - 版本归档一致性检查：`scripts/check_docs.py` 校验 `history/` 每个版本目录都有 `README.md` 并在 `docs/INDEX_BY_DATE.md` 中按目录日期列出，`releases/` 每个目录都有对应 `history/` 目录（`scripts/test_check_docs.py` 共 21 项测试）
 - 历史版本表一致性检查：`scripts/check_docs.py` 校验 `docs/HISTORY_INDEX.md` 与 `docs/VERSION_HISTORY_DETAILED.md` 的版本标记集合一致且都包含当前基线 v5.4.0（`scripts/test_check_docs.py` 共 25 项测试）
+- 历史归档 README 一致性检查：`scripts/check_docs.py` 校验 `history/README.md` 的「已确认版本」列表与 `history/` 目录一一对应（日期、版本前缀匹配，无多余条目）（`scripts/test_check_docs.py` 共 29 项测试）
 
 ## 当前未完成
 

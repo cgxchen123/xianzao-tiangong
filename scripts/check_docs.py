@@ -157,6 +157,32 @@ def check_history_versions(history_index, version_history):
     return errors
 
 
+HISTORY_ENTRY_RE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) · (v\S+?)[：:]")
+
+
+def check_history_readme(history_readme, history_dirs):
+    errors = []
+    entries = {}
+    for line in history_readme.splitlines():
+        match = HISTORY_ENTRY_RE.match(line.strip())
+        if match:
+            entries[match.group(1)] = match.group(2)
+    known_dates = set()
+    for name in history_dirs:
+        match = VERSION_DIR_RE.match(name)
+        date_part, version_part = match.group(1), match.group(2)
+        known_dates.add(date_part)
+        if date_part not in entries:
+            errors.append(f"history/README.md: missing {date_part} entry for {name}")
+        elif not entries[date_part].startswith(version_part):
+            errors.append(
+                f"history/README.md: {date_part} lists {entries[date_part]} but directory is {name}"
+            )
+    for date_part in sorted(set(entries) - known_dates):
+        errors.append(f"history/README.md: {date_part} entry has no matching history/ directory")
+    return errors
+
+
 def main():
     errors = []
 
@@ -192,6 +218,8 @@ def main():
     history_index = (ROOT / "docs/HISTORY_INDEX.md").read_text(encoding="utf-8")
     version_history = (ROOT / "docs/VERSION_HISTORY_DETAILED.md").read_text(encoding="utf-8")
     errors.extend(check_history_versions(history_index, version_history))
+    history_readme = (ROOT / "history/README.md").read_text(encoding="utf-8")
+    errors.extend(check_history_readme(history_readme, version_dirs(ROOT, "history")))
 
     for path in markdown_files:
         if ".git" in path.parts:
