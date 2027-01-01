@@ -23,6 +23,7 @@ REQUIRED_FILES = (
     "releases/README.md",
 )
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+LINK_LABEL_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 FENCE_RE = re.compile(r"^(`{3,}|~{3,}).*?^\1\s*$", re.S | re.M)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 
@@ -285,6 +286,24 @@ def check_changelog_archives(changelog, history_dirs):
     return errors
 
 
+def check_topic_index_labels(index_topic, root=ROOT):
+    errors = []
+    base = root.resolve()
+    for label, target in LINK_LABEL_RE.findall(index_topic):
+        path_part = unquote(target.split("#")[0])
+        if not path_part or path_part.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        resolved = (root / "docs" / path_part).resolve()
+        try:
+            rel = resolved.relative_to(base).as_posix()
+        except ValueError:
+            errors.append(f"docs/INDEX_BY_TOPIC.md: link label {label} points outside repository")
+            continue
+        if label != rel:
+            errors.append(f"docs/INDEX_BY_TOPIC.md: link label {label} does not match target {rel}")
+    return errors
+
+
 def check_readme_doc_index(readme, docs_files):
     match = re.search(r"^### 文档索引\s*$(.*?)^## ", readme, re.S | re.M)
     if not match:
@@ -385,6 +404,7 @@ def main():
     errors.extend(check_release_readme(release_readme, history_dirs, release_dirs))
     docs_files = sorted(p.name for p in (ROOT / "docs").glob("*.md"))
     errors.extend(check_readme_doc_index(readme, docs_files))
+    errors.extend(check_topic_index_labels(index_topic, ROOT))
 
     for path in markdown_files:
         if ".git" in path.parts:

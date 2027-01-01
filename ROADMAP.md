@@ -50,6 +50,7 @@
 - 为 `scripts/check_docs.py` 增加 README 文档索引完整性检查（`check_readme_doc_index`）：README「文档索引」小节列出的 `docs/*.md` 链接必须与 `docs/` 下全部 Markdown 文件一一对应；补 4 项测试（共 49 项）。
 - 为 `scripts/check_docs.py` 增加历史版本日期一致性检查（`check_history_detail_dates`）：`history/` 每个版本目录的 README 日期与 `docs/VERSION_HISTORY_DETAILED.md` 表中对应版本的日期都必须等于目录日期；补 5 项测试（共 54 项）。
 - 为 `scripts/check_docs.py` 增加 ROADMAP 测试数一致性检查（`check_roadmap_test_count`）：ROADMAP「已完成」最后一条「共 N 项」必须等于 `scripts/test_*.py` 的实际测试数；补 4 项测试（共 58 项）。
+- 为 `scripts/check_docs.py` 增加主题索引链接文字一致性检查（`check_topic_index_labels`）：`docs/INDEX_BY_TOPIC.md` 中每个本地链接的显示文字必须等于目标文件相对仓库根的路径；补 4 项测试（共 62 项）。
 - README 增加「文档索引」小节；`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为 Markdown 链接，纳入 `scripts/check_docs.py` 的本地链接校验。
 
 ### 持续维护

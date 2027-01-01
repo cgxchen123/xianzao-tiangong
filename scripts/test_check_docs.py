@@ -318,6 +318,36 @@ class ReadmeDocIndexTests(unittest.TestCase):
         self.assertEqual(errors, ["README.md: missing 文档索引 section"])
 
 
+class TopicIndexLabelTests(unittest.TestCase):
+    def test_matching_labels_pass(self):
+        index = "- [docs/TESTING.md](TESTING.md)\n- [README.md](../README.md)\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            self.assertEqual(cd.check_topic_index_labels(index, root), [])
+
+    def test_mismatched_label_reported(self):
+        index = "- [docs/OTHER.md](TESTING.md)\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            self.assertEqual(
+                cd.check_topic_index_labels(index, root),
+                ["docs/INDEX_BY_TOPIC.md: link label docs/OTHER.md does not match target docs/TESTING.md"],
+            )
+
+    def test_external_and_anchor_links_skipped(self):
+        index = "- [docs](https://example.com)\n- [anchor](#part)\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            self.assertEqual(cd.check_topic_index_labels(index, root), [])
+
+    def test_repository_topic_labels_match(self):
+        index_topic = (cd.ROOT / "docs/INDEX_BY_TOPIC.md").read_text(encoding="utf-8")
+        self.assertEqual(cd.check_topic_index_labels(index_topic, cd.ROOT), [])
+
+
 class RoadmapTestCountTests(unittest.TestCase):
     def make_tests(self, tmp, count):
         root = Path(tmp)
