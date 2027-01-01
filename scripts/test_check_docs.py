@@ -71,5 +71,26 @@ class BaselineTests(unittest.TestCase):
         self.assertIn("CHANGELOG.md", errors[0])
 
 
+class IndexCoverageTests(unittest.TestCase):
+    def test_all_documents_indexed(self):
+        index = "## 核心\n\n- [docs/TESTING.md](TESTING.md)\n- [README.md](../README.md)\n"
+        files = ["README.md", "docs/TESTING.md", "docs/INDEX_BY_TOPIC.md"]
+        self.assertEqual(cd.missing_from_index(index, files), [])
+
+    def test_missing_document_reported(self):
+        index = "## 核心\n\n- [README.md](../README.md)\n"
+        files = ["README.md", "docs/TESTING.md"]
+        self.assertEqual(cd.missing_from_index(index, files), ["docs/INDEX_BY_TOPIC.md: missing docs/TESTING.md"])
+
+    def test_index_itself_exempt(self):
+        self.assertEqual(cd.missing_from_index("", ["docs/INDEX_BY_TOPIC.md"]), [])
+
+    def test_anchor_and_fenced_links(self):
+        index = "## 核心\n\n- [x](TESTING.md#part)\n```\n[y](DEVELOPMENT.md)\n```\n"
+        files = ["docs/TESTING.md", "docs/DEVELOPMENT.md"]
+        errors = cd.missing_from_index(index, files)
+        self.assertEqual(errors, ["docs/INDEX_BY_TOPIC.md: missing docs/DEVELOPMENT.md"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -38,6 +38,7 @@
 - 建立文档检查 CI（`scripts/check_docs.py`）：必需文件存在性、本地链接有效性、基线版本号与旧仓库名检查。
 - 发布 v5.4.0 基线 tag 与发布校验记录（[releases/2026-10-07-v5.4.0](releases/2026-10-07-v5.4.0)）。
 - 为 `scripts/check_docs.py` 补充 10 项单元测试并接入 CI（`Run script unit tests`）。
+- 为 `scripts/check_docs.py` 增加文档索引完整性检查（`missing_from_index`）并补 4 项测试（共 14 项）；`docs/INDEX_BY_TOPIC.md` 补齐 README、CONTRIBUTING、SECURITY、SOURCE_MIGRATION 与 history 文档，新增「仓库治理」分组。
 - README 增加「文档索引」小节；`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为 Markdown 链接，纳入 `scripts/check_docs.py` 的本地链接校验。
 
 ### 持续维护

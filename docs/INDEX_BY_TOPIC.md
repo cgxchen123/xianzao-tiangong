@@ -6,6 +6,13 @@
 - [docs/DEVELOPMENT.md](DEVELOPMENT.md)
 - [docs/RELEASE_POLICY.md](RELEASE_POLICY.md)
 - [docs/REPOSITORY_LAYOUT.md](REPOSITORY_LAYOUT.md)
+
+## 仓库治理
+
+- [README.md](../README.md)
+- [CONTRIBUTING.md](../CONTRIBUTING.md)
+- [SECURITY.md](../SECURITY.md)
+- [SOURCE_MIGRATION.md](../SOURCE_MIGRATION.md)
 - [docs/REPOSITORY_STATUS.md](REPOSITORY_STATUS.md)
 
 ## 项目状态与路线
@@ -35,5 +42,7 @@
 - [docs/HISTORY_INDEX.md](HISTORY_INDEX.md)
 - [docs/VERSION_HISTORY_DETAILED.md](VERSION_HISTORY_DETAILED.md)
 - [docs/INDEX_BY_DATE.md](INDEX_BY_DATE.md)
+- [history/README.md](../history/README.md)
+- [history/2026-09-29-v5.3.6/README.md](../history/2026-09-29-v5.3.6/README.md)
 - [CHANGELOG.md](../CHANGELOG.md)
 - [releases/README.md](../releases/README.md)

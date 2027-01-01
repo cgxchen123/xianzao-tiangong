@@ -19,6 +19,7 @@
 - 真实性与能力边界说明
 - 文档与本地链接一致性检查（GitHub Actions）
 - 文档索引入口：README 增加「文档索引」小节，`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为可点击链接并纳入本地链接校验
+- 文档索引完整性检查：`scripts/check_docs.py` 校验除索引自身外所有 Markdown 文档都出现在 `docs/INDEX_BY_TOPIC.md` 中，并补齐索引缺失的 README、CONTRIBUTING、SECURITY、SOURCE_MIGRATION 与 history 文档
 
 ## 当前未完成
 

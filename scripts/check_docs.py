@@ -52,6 +52,31 @@ def check_baseline(readme, changelog):
     return errors
 
 
+def missing_from_index(index_text, markdown_files):
+    indexed = set()
+    for target in local_links(index_text):
+        path_part = unquote(target.split("#")[0])
+        if not path_part:
+            continue
+        parts = []
+        for part in ("docs/" + path_part).split("/"):
+            if part in ("", "."):
+                continue
+            if part == "..":
+                if parts:
+                    parts.pop()
+            else:
+                parts.append(part)
+        indexed.add("/".join(parts))
+    errors = []
+    for rel in markdown_files:
+        if rel == "docs/INDEX_BY_TOPIC.md":
+            continue
+        if rel not in indexed:
+            errors.append(f"docs/INDEX_BY_TOPIC.md: missing {rel}")
+    return errors
+
+
 def main():
     errors = []
 
@@ -75,6 +100,9 @@ def main():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     errors.extend(check_baseline(readme, changelog))
+    index_topic = (ROOT / "docs/INDEX_BY_TOPIC.md").read_text(encoding="utf-8")
+    markdown_rel = [path.relative_to(ROOT).as_posix() for path in markdown_files if ".git" not in path.parts]
+    errors.extend(missing_from_index(index_topic, markdown_rel))
 
     for path in markdown_files:
         if ".git" in path.parts:
