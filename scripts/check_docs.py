@@ -212,6 +212,50 @@ def check_history_readme(history_readme, history_dirs):
     return errors
 
 
+def _detail_entries(version_history):
+    entries = []
+    for line in version_history.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 2 or not re.match(r"^\d{4}-\d{2}-\d{2}$", cells[0]):
+            continue
+        entries.append((cells[0], cells[1]))
+    return entries
+
+
+def check_history_detail_dates(version_history, history_dirs, root=ROOT):
+    errors = []
+    entries = _detail_entries(version_history)
+    for name in history_dirs:
+        match = VERSION_DIR_RE.match(name)
+        date_part, version_part = match.group(1), match.group(2)
+        rel = f"history/{name}/README.md"
+        readme_path = root / rel
+        if not readme_path.is_file():
+            errors.append(f"{rel}: missing history README")
+        else:
+            text = readme_path.read_text(encoding="utf-8")
+            date_match = re.search(r"日期：(\d{4}-\d{2}-\d{2})", text)
+            if not date_match:
+                errors.append(f"{rel}: missing 日期")
+            elif date_match.group(1) != date_part:
+                errors.append(
+                    f"{rel}: 日期 {date_match.group(1)} does not match directory date {date_part}"
+                )
+        matched = [
+            (date, version)
+            for date, version in entries
+            if version == version_part or version.startswith(version_part + "-")
+        ]
+        if not matched:
+            errors.append(f"docs/VERSION_HISTORY_DETAILED.md: missing {version_part} for history/{name}")
+        for date, version in matched:
+            if date != date_part:
+                errors.append(
+                    f"docs/VERSION_HISTORY_DETAILED.md: {version} dated {date} but history/{name} directory date is {date_part}"
+                )
+    return errors
+
+
 def check_changelog_archives(changelog, history_dirs):
     errors = []
     entries = {}
@@ -319,6 +363,7 @@ def main():
     history_readme = (ROOT / "history/README.md").read_text(encoding="utf-8")
     errors.extend(check_history_readme(history_readme, history_dirs))
     errors.extend(check_changelog_archives(changelog, history_dirs))
+    errors.extend(check_history_detail_dates(version_history, history_dirs, ROOT))
     release_readme = (ROOT / "releases/README.md").read_text(encoding="utf-8")
     errors.extend(check_release_readme(release_readme, history_dirs, release_dirs))
     docs_files = sorted(p.name for p in (ROOT / "docs").glob("*.md"))

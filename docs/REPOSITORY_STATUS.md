@@ -29,6 +29,7 @@
 - CHANGELOG 与历史归档一致性检查：`scripts/check_docs.py` 校验 `history/` 每个版本目录在 `CHANGELOG.md` 有对应 `## vX.Y.Z — YYYY-MM-DD` 标题且日期一致、每个 CHANGELOG 版本都有 `history/` 目录、版本按日期倒序排列（`scripts/test_check_docs.py` 共 41 项测试）
 - 发布归档说明检查：`scripts/check_docs.py` 校验 `releases/README.md` 的「当前版本」等于最新 `history/` 版本且该版本有对应 `releases/` 目录（`scripts/test_check_docs.py` 共 45 项测试）
 - README 文档索引完整性检查：`scripts/check_docs.py` 校验 README「文档索引」小节列出的 `docs/*.md` 链接与 `docs/` 下全部 Markdown 文件一一对应（`scripts/test_check_docs.py` 共 49 项测试）
+- 历史版本日期一致性检查：`scripts/check_docs.py` 校验 `history/` 每个版本目录 README 的「日期」与 `docs/VERSION_HISTORY_DETAILED.md` 表中对应版本日期都等于目录日期（`scripts/test_check_docs.py` 共 54 项测试）
 
 ## 当前未完成
 

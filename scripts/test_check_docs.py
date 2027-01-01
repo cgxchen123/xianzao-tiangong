@@ -318,5 +318,64 @@ class ReadmeDocIndexTests(unittest.TestCase):
         self.assertEqual(errors, ["README.md: missing 文档索引 section"])
 
 
+class HistoryDetailDateTests(unittest.TestCase):
+    VERSION_HISTORY = (
+        "| 日期 | 版本 | Commit | 主题 |\n|---|---|---|---|\n"
+        "| 2026-09-29 | v5.3.6-final-release | 8781b4f | 正式发布整理 |\n"
+        "| 2026-10-07 | v5.4.0 | — | 比赛收口 |\n"
+    )
+    DIRS = ["2026-09-29-v5.3.6", "2026-10-07-v5.4.0"]
+
+    def make_root(self, tmp):
+        root = Path(tmp)
+        for name, date in (("2026-09-29-v5.3.6", "2026-09-29"), ("2026-10-07-v5.4.0", "2026-10-07")):
+            folder = root / "history" / name
+            folder.mkdir(parents=True)
+            (folder / "README.md").write_text(f"# {name}\n\n日期：{date}\n", encoding="utf-8")
+        return root
+
+    def test_matching_dates_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            self.assertEqual(cd.check_history_detail_dates(self.VERSION_HISTORY, self.DIRS, root), [])
+
+    def test_readme_date_mismatch_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            (root / "history/2026-09-29-v5.3.6/README.md").write_text("# x\n\n日期：2026-09-30\n", encoding="utf-8")
+            errors = cd.check_history_detail_dates(self.VERSION_HISTORY, self.DIRS, root)
+            self.assertIn(
+                "history/2026-09-29-v5.3.6/README.md: 日期 2026-09-30 does not match directory date 2026-09-29",
+                errors,
+            )
+
+    def test_readme_missing_date_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            (root / "history/2026-10-07-v5.4.0/README.md").write_text("# x\n", encoding="utf-8")
+            errors = cd.check_history_detail_dates(self.VERSION_HISTORY, self.DIRS, root)
+            self.assertIn("history/2026-10-07-v5.4.0/README.md: missing 日期", errors)
+
+    def test_detail_date_mismatch_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            version_history = self.VERSION_HISTORY.replace("| 2026-10-07 | v5.4.0", "| 2026-10-08 | v5.4.0")
+            errors = cd.check_history_detail_dates(version_history, self.DIRS, root)
+            self.assertIn(
+                "docs/VERSION_HISTORY_DETAILED.md: v5.4.0 dated 2026-10-08 but history/2026-10-07-v5.4.0 directory date is 2026-10-07",
+                errors,
+            )
+
+    def test_detail_missing_version_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            version_history = self.VERSION_HISTORY.replace("| 2026-10-07 | v5.4.0 | — | 比赛收口 |\n", "")
+            errors = cd.check_history_detail_dates(version_history, self.DIRS, root)
+            self.assertIn(
+                "docs/VERSION_HISTORY_DETAILED.md: missing v5.4.0 for history/2026-10-07-v5.4.0",
+                errors,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
