@@ -84,6 +84,25 @@ v5.4.0 的回归要求：
 - `competition/2026-AIC/`：比赛提交资料索引与边界说明
 - `history/`：历史版本说明
 
+### 文档索引
+
+- [docs/INDEX_BY_TOPIC.md](docs/INDEX_BY_TOPIC.md)：按主题浏览全部档案文档
+- [docs/INDEX_BY_DATE.md](docs/INDEX_BY_DATE.md)：按日期浏览版本节点
+- [docs/REPOSITORY_STATUS.md](docs/REPOSITORY_STATUS.md)：仓库当前状态与已完成事项
+- [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)：项目状态与当前最大短板
+- [docs/ROADMAP.md](docs/ROADMAP.md)：产品路线详细版
+- [docs/EVIDENCE_LEDGER.md](docs/EVIDENCE_LEDGER.md)：证据台账
+- [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md)：本地交付包与档案目录说明
+- [docs/TESTING.md](docs/TESTING.md)：测试与验证说明
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)：开发约定
+- [docs/RELEASE_POLICY.md](docs/RELEASE_POLICY.md)：发布规则
+- [docs/HISTORY_INDEX.md](docs/HISTORY_INDEX.md)：历史版本索引
+- [docs/VERSION_HISTORY_DETAILED.md](docs/VERSION_HISTORY_DETAILED.md)：版本历史详细版
+- [docs/COMPETITION_BOUNDARY.md](docs/COMPETITION_BOUNDARY.md)：比赛材料边界说明
+- [docs/COMPETITION_SUBMISSION_MAP.md](docs/COMPETITION_SUBMISSION_MAP.md)：比赛提交资料地图
+- [docs/REORGANIZATION_REPORT.md](docs/REORGANIZATION_REPORT.md)：v5.4.0 仓库重整理报告
+- [docs/USER_EVALUATION_TEMPLATE.md](docs/USER_EVALUATION_TEMPLATE.md)：用户试用评估模板
+
 修改文档后运行本地校验（CI 同样执行）：
 
 ```bash

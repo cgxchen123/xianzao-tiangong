@@ -1,6 +1,6 @@
 # GitHub 仓库状态
 
-更新时间：2026-12-31
+更新时间：2027-01-01
 
 仓库：`cgxchen123/xianzao-tiangong`（原仓库名 `-`，已重命名）
 
@@ -18,6 +18,7 @@
 - 修改与发布规范
 - 真实性与能力边界说明
 - 文档与本地链接一致性检查（GitHub Actions）
+- 文档索引入口：README 增加「文档索引」小节，`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为可点击链接并纳入本地链接校验
 
 ## 当前未完成
 
