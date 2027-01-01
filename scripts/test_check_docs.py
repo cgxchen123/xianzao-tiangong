@@ -149,5 +149,29 @@ class VersionArchiveTests(unittest.TestCase):
         self.assertIn("releases/2026-10-07-v5.4.0: no matching history/2026-10-07-v5.4.0 directory", errors)
 
 
+class HistoryVersionTests(unittest.TestCase):
+    def test_matching_version_tables_pass(self):
+        index = "| 阶段 | 版本标记 | 主题 |\n|---|---|---|\n| 1 | v5.3.6-final-release | 正式交付 |\n| 2 | v5.4.0 | 基线 |\n"
+        detail = "| 日期 | 版本 | Commit | 主题 |\n|---|---|---|---|\n| 2026-09-29 | v5.3.6-final-release | 8781b4f | 正式发布 |\n| 2026-10-07 | v5.4.0 | — | 基线 |\n"
+        self.assertEqual(cd.check_history_versions(index, detail), [])
+
+    def test_missing_in_history_index_reported(self):
+        index = "| 1 | v5.3.6-final-release | 正式交付 |\n"
+        detail = "| 2026-09-29 | v5.3.6-final-release | 8781b4f | x |\n| 2026-10-07 | v5.4.0 | — | x |\n"
+        errors = cd.check_history_versions(index, detail)
+        self.assertIn("docs/HISTORY_INDEX.md: missing v5.4.0", errors)
+
+    def test_missing_in_version_detail_reported(self):
+        index = "| 1 | v5.3.6-final-release | 正式交付 |\n| 2 | v5.4.0 | 基线 |\n"
+        detail = "| 2026-10-07 | v5.4.0 | — | x |\n"
+        errors = cd.check_history_versions(index, detail)
+        self.assertIn("docs/VERSION_HISTORY_DETAILED.md: missing v5.3.6-final-release", errors)
+
+    def test_baseline_required_in_both(self):
+        errors = cd.check_history_versions("| 1 | v5.3.6-final-release | x |\n", "| 2026-09-29 | v5.3.6-final-release | x | y |\n")
+        self.assertIn("docs/HISTORY_INDEX.md: current baseline v5.4.0 not listed", errors)
+        self.assertIn("docs/VERSION_HISTORY_DETAILED.md: current baseline v5.4.0 not listed", errors)
+
+
 if __name__ == "__main__":
     unittest.main()

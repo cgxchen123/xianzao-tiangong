@@ -126,6 +126,37 @@ def check_version_archives(index_date, history_dirs, release_dirs, root=ROOT):
     return errors
 
 
+def _table_versions(text, column):
+    versions = set()
+    for line in text.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) <= column:
+            continue
+        value = cells[column]
+        if value.startswith("v"):
+            versions.add(value)
+    return versions
+
+
+def check_history_versions(history_index, version_history):
+    errors = []
+    index_versions = _table_versions(history_index, 1)
+    detail_versions = _table_versions(version_history, 1)
+    for name, versions in (
+        ("docs/HISTORY_INDEX.md", index_versions),
+        ("docs/VERSION_HISTORY_DETAILED.md", detail_versions),
+    ):
+        if "v5.4.0" not in versions:
+            errors.append(f"{name}: current baseline v5.4.0 not listed")
+    for version in sorted(detail_versions - index_versions):
+        errors.append(f"docs/HISTORY_INDEX.md: missing {version}")
+    for version in sorted(index_versions - detail_versions):
+        errors.append(f"docs/VERSION_HISTORY_DETAILED.md: missing {version}")
+    return errors
+
+
 def main():
     errors = []
 
@@ -158,6 +189,9 @@ def main():
     errors.extend(
         check_version_archives(index_date, version_dirs(ROOT, "history"), version_dirs(ROOT, "releases"))
     )
+    history_index = (ROOT / "docs/HISTORY_INDEX.md").read_text(encoding="utf-8")
+    version_history = (ROOT / "docs/VERSION_HISTORY_DETAILED.md").read_text(encoding="utf-8")
+    errors.extend(check_history_versions(history_index, version_history))
 
     for path in markdown_files:
         if ".git" in path.parts:
