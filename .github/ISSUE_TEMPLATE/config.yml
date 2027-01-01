@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全说明
+    url: https://github.com/cgxchen123/xianzao-tiangong/blob/main/SECURITY.md
+    about: 密钥泄漏、脱敏测试数据与 AI 安全边界的处理约定

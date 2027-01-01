@@ -1,0 +1,39 @@
+name: 文档问题反馈
+description: 报告档案中的失效链接、过期内容或与基线不一致之处
+title: "[文档问题] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本仓库是芯造天工的项目档案与版本索引。提交前请先确认已有 issue 中没有相同问题；请勿粘贴密钥、Token 或个人信息。
+  - type: input
+    id: doc
+    attributes:
+      label: 文档路径或标题
+      description: 例如 README.md、ROADMAP.md 或 docs/ 下的文件
+      placeholder: docs/...
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 问题类型
+      options:
+        - 链接失效或指向错误
+        - 内容过期或与当前基线不一致
+        - 表述、事实或引用有误
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 问题描述
+      description: 请写明具体位置（章节或行号）以及实际看到的内容。
+    validations:
+      required: true
+  - type: input
+    id: suggestion
+    attributes:
+      label: 建议的修正（可选）

@@ -1,0 +1,35 @@
+name: 档案改进建议
+description: 对档案结构、版本记录或比赛资料索引提出建议
+title: "[档案建议] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议内容
+      description: 希望补充、调整或删减什么？请说明理由。
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及部分
+      options:
+        - README.md
+        - ROADMAP.md
+        - CHANGELOG.md
+        - docs/
+        - competition/
+        - history/
+        - releases/
+        - 其他
+  - type: textarea
+    id: context
+    attributes:
+      label: 补充说明（可选）
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 确认
+      options:
+        - label: 我已查看 ROADMAP.md 和现有 issue，确认没有重复建议
