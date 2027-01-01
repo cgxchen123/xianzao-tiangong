@@ -21,6 +21,7 @@
 - 文档索引入口：README 增加「文档索引」小节，`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为可点击链接并纳入本地链接校验
 - 文档索引完整性检查：`scripts/check_docs.py` 校验除索引自身外所有 Markdown 文档都出现在 `docs/INDEX_BY_TOPIC.md` 中，并补齐索引缺失的 README、CONTRIBUTING、SECURITY、SOURCE_MIGRATION 与 history 文档
 - ROADMAP 基线检查：`scripts/check_docs.py` 校验 `ROADMAP.md` 写明当前基线 v5.4.0，与 README/CHANGELOG 基线检查保持一致
+- 版本归档一致性检查：`scripts/check_docs.py` 校验 `history/` 每个版本目录都有 `README.md` 并在 `docs/INDEX_BY_DATE.md` 中按目录日期列出，`releases/` 每个目录都有对应 `history/` 目录（`scripts/test_check_docs.py` 共 21 项测试）
 
 ## 当前未完成
 

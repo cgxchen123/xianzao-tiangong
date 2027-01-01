@@ -83,6 +83,49 @@ def missing_from_index(index_text, markdown_files):
     return errors
 
 
+VERSION_DIR_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(v\d+\.\d+\.\d+.*)$")
+
+
+def version_dirs(root, name):
+    base = root / name
+    if not base.is_dir():
+        return []
+    return sorted(p.name for p in base.iterdir() if p.is_dir() and VERSION_DIR_RE.match(p.name))
+
+
+def index_date_entries(index_text):
+    entries = {}
+    for line in index_text.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or not re.match(r"^\d{4}-\d{2}-\d{2}$", cells[0]):
+            continue
+        for target in local_links(cells[1]):
+            entries[target.split("#")[0]] = cells[0]
+    return entries
+
+
+def check_version_archives(index_date, history_dirs, release_dirs, root=ROOT):
+    errors = []
+    entries = index_date_entries(index_date)
+    for name in history_dirs:
+        date_part = VERSION_DIR_RE.match(name).group(1)
+        rel = f"history/{name}/README.md"
+        if not (root / rel).is_file():
+            errors.append(f"{rel}: missing history README")
+        target = f"../{rel}"
+        if target not in entries:
+            errors.append(f"docs/INDEX_BY_DATE.md: missing {target}")
+        elif entries[target] != date_part:
+            errors.append(
+                f"docs/INDEX_BY_DATE.md: {target} dated {entries[target]} but directory date is {date_part}"
+            )
+    history_set = set(history_dirs)
+    for name in release_dirs:
+        if name not in history_set:
+            errors.append(f"releases/{name}: no matching history/{name} directory")
+    return errors
+
+
 def main():
     errors = []
 
@@ -111,6 +154,10 @@ def main():
     index_topic = (ROOT / "docs/INDEX_BY_TOPIC.md").read_text(encoding="utf-8")
     markdown_rel = [path.relative_to(ROOT).as_posix() for path in markdown_files if ".git" not in path.parts]
     errors.extend(missing_from_index(index_topic, markdown_rel))
+    index_date = (ROOT / "docs/INDEX_BY_DATE.md").read_text(encoding="utf-8")
+    errors.extend(
+        check_version_archives(index_date, version_dirs(ROOT, "history"), version_dirs(ROOT, "releases"))
+    )
 
     for path in markdown_files:
         if ".git" in path.parts:

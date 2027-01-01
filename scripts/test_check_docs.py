@@ -101,5 +101,53 @@ class IndexCoverageTests(unittest.TestCase):
         self.assertEqual(errors, ["docs/INDEX_BY_TOPIC.md: missing docs/DEVELOPMENT.md"])
 
 
+class VersionArchiveTests(unittest.TestCase):
+    def make_root(self, tmp, history=("2026-09-29-v5.3.6",), releases=("2026-09-29-v5.3.6",), readme=True):
+        root = Path(tmp)
+        for name in history:
+            folder = root / "history" / name
+            folder.mkdir(parents=True, exist_ok=True)
+            if readme:
+                (folder / "README.md").write_text("x\n", encoding="utf-8")
+        for name in releases:
+            (root / "releases" / name).mkdir(parents=True, exist_ok=True)
+        return root
+
+    def test_matching_archives_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            index = "| 2026-09-29 | [v5.3.6](../history/2026-09-29-v5.3.6/README.md) | 正式交付基线 |\n"
+            errors = cd.check_version_archives(index, ["2026-09-29-v5.3.6"], ["2026-09-29-v5.3.6"], root)
+        self.assertEqual(errors, [])
+
+    def test_missing_history_readme_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp, readme=False)
+            index = "| 2026-09-29 | [v5.3.6](../history/2026-09-29-v5.3.6/README.md) | x |\n"
+            errors = cd.check_version_archives(index, ["2026-09-29-v5.3.6"], [], root)
+        self.assertTrue(any("missing history README" in error for error in errors))
+
+    def test_missing_index_entry_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            errors = cd.check_version_archives("", ["2026-09-29-v5.3.6"], [], root)
+        self.assertEqual(errors, ["docs/INDEX_BY_DATE.md: missing ../history/2026-09-29-v5.3.6/README.md"])
+
+    def test_index_date_mismatch_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp)
+            index = "| 2026-10-01 | [v5.3.6](../history/2026-09-29-v5.3.6/README.md) | x |\n"
+            errors = cd.check_version_archives(index, ["2026-09-29-v5.3.6"], [], root)
+        self.assertTrue(any("dated 2026-10-01" in error for error in errors))
+
+    def test_release_without_history_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_root(tmp, releases=("2026-09-29-v5.3.6", "2026-10-07-v5.4.0"))
+            errors = cd.check_version_archives(
+                "", ["2026-09-29-v5.3.6"], ["2026-09-29-v5.3.6", "2026-10-07-v5.4.0"], root
+            )
+        self.assertIn("releases/2026-10-07-v5.4.0: no matching history/2026-10-07-v5.4.0 directory", errors)
+
+
 if __name__ == "__main__":
     unittest.main()
