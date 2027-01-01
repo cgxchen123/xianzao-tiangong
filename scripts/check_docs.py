@@ -39,12 +39,23 @@ def local_links(text):
     return links
 
 
+def missing_required_files(root):
+    return [f"missing required file: {rel}" for rel in REQUIRED_FILES if not (root / rel).is_file()]
+
+
+def check_baseline(readme, changelog):
+    errors = []
+    if "v5.4.0" not in readme:
+        errors.append("README.md: current baseline v5.4.0 not mentioned")
+    if "## v5.4.0" not in changelog:
+        errors.append("CHANGELOG.md: missing v5.4.0 section")
+    return errors
+
+
 def main():
     errors = []
 
-    for rel in REQUIRED_FILES:
-        if not (ROOT / rel).is_file():
-            errors.append(f"missing required file: {rel}")
+    errors.extend(missing_required_files(ROOT))
 
     markdown_files = sorted(ROOT.rglob("*.md"))
     checked = 0
@@ -63,10 +74,7 @@ def main():
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    if "v5.4.0" not in readme:
-        errors.append("README.md: current baseline v5.4.0 not mentioned")
-    if "## v5.4.0" not in changelog:
-        errors.append("CHANGELOG.md: missing v5.4.0 section")
+    errors.extend(check_baseline(readme, changelog))
 
     for path in markdown_files:
         if ".git" in path.parts:

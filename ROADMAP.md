@@ -37,10 +37,12 @@
 - 仓库更名为 `cgxchen123/xianzao-tiangong`，整理项目档案、版本历史、比赛提交地图与证据台账。
 - 建立文档检查 CI（`scripts/check_docs.py`）：必需文件存在性、本地链接有效性、基线版本号与旧仓库名检查。
 - 发布 v5.4.0 基线 tag 与发布校验记录（[releases/2026-10-07-v5.4.0](releases/2026-10-07-v5.4.0)）。
+- 为 `scripts/check_docs.py` 补充 10 项单元测试并接入 CI（`Run script unit tests`）。
 
 ### 持续维护
 
 - 每次新增或修改文档后运行 `python scripts/check_docs.py`，保持本地链接与必需文件检查通过。
+- 修改 `scripts/` 下的脚本后运行 `python -m unittest discover -s scripts -p "test_*.py"`，保持脚本单元测试通过。
 - 新版本发布时同步更新 [CHANGELOG.md](CHANGELOG.md)、[docs/VERSION_HISTORY_DETAILED.md](docs/VERSION_HISTORY_DETAILED.md)、[history/](history/README.md)、[releases/](releases/README.md) 与 [docs/EVIDENCE_LEDGER.md](docs/EVIDENCE_LEDGER.md)。
 - 对外结论保持真实性原则：事实是什么、证据在哪里、证据只支持到什么范围；没有原始证据的数据统一写「待验证」。
 

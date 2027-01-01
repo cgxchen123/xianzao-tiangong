@@ -6,7 +6,7 @@
 
 1. 记录复现输入和现象。
 2. 明确问题所属层级：解析、AI、确定性工程、Evidence、Gate、UI、测试或比赛材料。
-3. 工程安全修改必须补回归测试。
+3. 工程安全修改必须补回归测试；修改 `scripts/` 下的检查脚本后运行 `python -m unittest discover -s scripts -p "test_*.py"`。
 4. 修改后更新 CHANGELOG 与版本记录。
 5. 比赛材料必须与真实实现同步。
 6. 完整验证通过后再进入稳定 release。

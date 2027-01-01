@@ -125,7 +125,7 @@ v5.4.0 是基于 v5.3.6 历史工程基线做的比赛收口版本，不改写�
 
 ## 贡献
 
-修改前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，安全披露流程见 [SECURITY.md](SECURITY.md)。提交前请运行 `python scripts/check_docs.py` 确认文档与本地链接检查通过。
+修改前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，安全披露流程见 [SECURITY.md](SECURITY.md)。提交前请运行 `python scripts/check_docs.py` 确认文档与本地链接检查通过；修改 `scripts/` 下的脚本后运行 `python -m unittest discover -s scripts -p "test_*.py"`。
 
 ## 许可证
 

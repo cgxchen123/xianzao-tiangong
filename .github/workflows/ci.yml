@@ -18,3 +18,5 @@ jobs:
           python-version: '3.11'
       - name: Check documentation and local links
         run: python scripts/check_docs.py
+      - name: Run script unit tests
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
