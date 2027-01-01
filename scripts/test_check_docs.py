@@ -318,6 +318,37 @@ class ReadmeDocIndexTests(unittest.TestCase):
         self.assertEqual(errors, ["README.md: missing 文档索引 section"])
 
 
+class RoadmapTestCountTests(unittest.TestCase):
+    def make_tests(self, tmp, count):
+        root = Path(tmp)
+        body = "\n".join(f"    def test_{i}(self):\n        pass" for i in range(count))
+        (root / "test_sample.py").write_text(f"class T(unittest.TestCase):\n{body}\n", encoding="utf-8")
+        return root
+
+    def test_matching_count_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tests_dir = self.make_tests(tmp, 3)
+            self.assertEqual(cd.count_tests(tests_dir), 3)
+            self.assertEqual(cd.check_roadmap_test_count("补 2 项测试（共 3 项）。\n", 3), [])
+
+    def test_repository_roadmap_count_matches(self):
+        roadmap = (cd.ROOT / "ROADMAP.md").read_text(encoding="utf-8")
+        total = cd.count_tests(cd.ROOT / "scripts")
+        self.assertEqual(cd.check_roadmap_test_count(roadmap, total), [])
+
+    def test_mismatched_count_reported(self):
+        self.assertEqual(
+            cd.check_roadmap_test_count("补 2 项测试（共 3 项）。\n", 4),
+            ["ROADMAP.md: test count 3 does not match 4 tests"],
+        )
+
+    def test_missing_count_reported(self):
+        self.assertEqual(
+            cd.check_roadmap_test_count("没有写测试数。\n", 4),
+            ["ROADMAP.md: missing test count (共 N 项)"],
+        )
+
+
 class HistoryDetailDateTests(unittest.TestCase):
     VERSION_HISTORY = (
         "| 日期 | 版本 | Commit | 主题 |\n|---|---|---|---|\n"

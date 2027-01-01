@@ -321,6 +321,22 @@ def check_release_readme(release_readme, history_dirs, release_dirs):
     return errors
 
 
+def count_tests(tests_dir):
+    total = 0
+    for path in sorted(tests_dir.glob("test_*.py")):
+        total += len(re.findall(r"^    def test_", path.read_text(encoding="utf-8"), re.M))
+    return total
+
+
+def check_roadmap_test_count(roadmap, total):
+    counts = re.findall(r"共 (\d+) 项", roadmap)
+    if not counts:
+        return ["ROADMAP.md: missing test count (共 N 项)"]
+    if int(counts[-1]) != total:
+        return [f"ROADMAP.md: test count {counts[-1]} does not match {total} tests"]
+    return []
+
+
 def main():
     errors = []
 
@@ -346,6 +362,7 @@ def main():
     errors.extend(check_baseline(readme, changelog))
     roadmap = (ROOT / "ROADMAP.md").read_text(encoding="utf-8")
     errors.extend(check_roadmap_baseline(roadmap))
+    errors.extend(check_roadmap_test_count(roadmap, count_tests(ROOT / "scripts")))
     project_status = (ROOT / "docs/PROJECT_STATUS.md").read_text(encoding="utf-8")
     repository_status = (ROOT / "docs/REPOSITORY_STATUS.md").read_text(encoding="utf-8")
     errors.extend(check_status_baseline(project_status, repository_status))
