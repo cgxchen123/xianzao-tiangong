@@ -44,6 +44,7 @@
 - 为 `scripts/check_docs.py` 增加历史版本表一致性检查（`check_history_versions`）：`docs/HISTORY_INDEX.md` 与 `docs/VERSION_HISTORY_DETAILED.md` 的版本标记集合必须一致且都包含当前基线 v5.4.0；补 4 项测试（共 25 项）。
 - 为 `scripts/check_docs.py` 增加历史归档 README 一致性检查（`check_history_readme`）：`history/README.md` 的「已确认版本」条目与 `history/` 目录一一对应，日期一致、版本前缀匹配、无多余条目；补 4 项测试（共 29 项）。
 - 为 `scripts/check_docs.py` 增加状态文档基线检查（`check_status_baseline`）：`docs/PROJECT_STATUS.md` 写明当前工程基线 v5.4.0、`docs/REPOSITORY_STATUS.md` 写明当前 tag `v5.4.0`；补 4 项测试（共 33 项）。
+- 为 `scripts/check_docs.py` 增加主题索引重复条目检查（`check_index_duplicates`）：`docs/INDEX_BY_TOPIC.md` 同一文档不得重复列出（路径归一化后比较）；补 3 项测试（共 36 项）。
 - README 增加「文档索引」小节；`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为 Markdown 链接，纳入 `scripts/check_docs.py` 的本地链接校验。
 
 ### 持续维护

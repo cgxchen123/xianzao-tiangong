@@ -100,6 +100,19 @@ class IndexCoverageTests(unittest.TestCase):
         errors = cd.missing_from_index(index, files)
         self.assertEqual(errors, ["docs/INDEX_BY_TOPIC.md: missing docs/DEVELOPMENT.md"])
 
+class IndexDuplicateTests(unittest.TestCase):
+    def test_unique_entries_pass(self):
+        text = "- [a](TESTING.md)\n- [b](../README.md)\n"
+        self.assertEqual(cd.check_index_duplicates(text), [])
+
+    def test_duplicate_entry_reported(self):
+        text = "- [a](TESTING.md)\n- [b](TESTING.md)\n"
+        self.assertEqual(cd.check_index_duplicates(text), ["docs/INDEX_BY_TOPIC.md: duplicate entry docs/TESTING.md"])
+
+    def test_duplicate_after_normalization_reported(self):
+        text = "- [a](TESTING.md)\n- [b](./TESTING.md)\n"
+        self.assertEqual(cd.check_index_duplicates(text), ["docs/INDEX_BY_TOPIC.md: duplicate entry docs/TESTING.md"])
+
 
 class VersionArchiveTests(unittest.TestCase):
     def make_root(self, tmp, history=("2026-09-29-v5.3.6",), releases=("2026-09-29-v5.3.6",), readme=True):

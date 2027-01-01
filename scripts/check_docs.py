@@ -67,28 +67,47 @@ def check_status_baseline(project_status, repository_status):
     return errors
 
 
+def _index_rel(target):
+    path_part = unquote(target.split("#")[0])
+    if not path_part:
+        return None
+    parts = []
+    for part in ("docs/" + path_part).split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if parts:
+                parts.pop()
+        else:
+            parts.append(part)
+    return "/".join(parts)
+
+
 def missing_from_index(index_text, markdown_files):
     indexed = set()
     for target in local_links(index_text):
-        path_part = unquote(target.split("#")[0])
-        if not path_part:
-            continue
-        parts = []
-        for part in ("docs/" + path_part).split("/"):
-            if part in ("", "."):
-                continue
-            if part == "..":
-                if parts:
-                    parts.pop()
-            else:
-                parts.append(part)
-        indexed.add("/".join(parts))
+        rel = _index_rel(target)
+        if rel:
+            indexed.add(rel)
     errors = []
     for rel in markdown_files:
         if rel == "docs/INDEX_BY_TOPIC.md":
             continue
         if rel not in indexed:
             errors.append(f"docs/INDEX_BY_TOPIC.md: missing {rel}")
+    return errors
+
+
+def check_index_duplicates(index_text):
+    errors = []
+    seen = set()
+    for target in local_links(index_text):
+        rel = _index_rel(target)
+        if not rel:
+            continue
+        if rel in seen:
+            errors.append(f"docs/INDEX_BY_TOPIC.md: duplicate entry {rel}")
+        seen.add(rel)
     return errors
 
 
@@ -223,6 +242,7 @@ def main():
     index_topic = (ROOT / "docs/INDEX_BY_TOPIC.md").read_text(encoding="utf-8")
     markdown_rel = [path.relative_to(ROOT).as_posix() for path in markdown_files if ".git" not in path.parts]
     errors.extend(missing_from_index(index_topic, markdown_rel))
+    errors.extend(check_index_duplicates(index_topic))
     index_date = (ROOT / "docs/INDEX_BY_DATE.md").read_text(encoding="utf-8")
     errors.extend(
         check_version_archives(index_date, version_dirs(ROOT, "history"), version_dirs(ROOT, "releases"))

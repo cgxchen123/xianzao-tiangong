@@ -25,6 +25,7 @@
 - 历史版本表一致性检查：`scripts/check_docs.py` 校验 `docs/HISTORY_INDEX.md` 与 `docs/VERSION_HISTORY_DETAILED.md` 的版本标记集合一致且都包含当前基线 v5.4.0（`scripts/test_check_docs.py` 共 25 项测试）
 - 历史归档 README 一致性检查：`scripts/check_docs.py` 校验 `history/README.md` 的「已确认版本」列表与 `history/` 目录一一对应（日期、版本前缀匹配，无多余条目）（`scripts/test_check_docs.py` 共 29 项测试）
 - 状态文档基线检查：`scripts/check_docs.py` 校验 `docs/PROJECT_STATUS.md` 写明当前工程基线 v5.4.0、`docs/REPOSITORY_STATUS.md` 写明当前 tag `v5.4.0`（`scripts/test_check_docs.py` 共 33 项测试）
+- 主题索引重复条目检查：`scripts/check_docs.py` 校验 `docs/INDEX_BY_TOPIC.md` 同一文档不得重复列出（`scripts/test_check_docs.py` 共 36 项测试）
 
 ## 当前未完成
 
