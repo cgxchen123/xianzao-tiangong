@@ -58,6 +58,15 @@ def check_roadmap_baseline(roadmap):
     return []
 
 
+def check_status_baseline(project_status, repository_status):
+    errors = []
+    if "当前工程基线为 v5.4.0" not in project_status:
+        errors.append("docs/PROJECT_STATUS.md: current baseline v5.4.0 not mentioned")
+    if "当前 tag：`v5.4.0`" not in repository_status:
+        errors.append("docs/REPOSITORY_STATUS.md: current tag v5.4.0 not mentioned")
+    return errors
+
+
 def missing_from_index(index_text, markdown_files):
     indexed = set()
     for target in local_links(index_text):
@@ -208,6 +217,9 @@ def main():
     errors.extend(check_baseline(readme, changelog))
     roadmap = (ROOT / "ROADMAP.md").read_text(encoding="utf-8")
     errors.extend(check_roadmap_baseline(roadmap))
+    project_status = (ROOT / "docs/PROJECT_STATUS.md").read_text(encoding="utf-8")
+    repository_status = (ROOT / "docs/REPOSITORY_STATUS.md").read_text(encoding="utf-8")
+    errors.extend(check_status_baseline(project_status, repository_status))
     index_topic = (ROOT / "docs/INDEX_BY_TOPIC.md").read_text(encoding="utf-8")
     markdown_rel = [path.relative_to(ROOT).as_posix() for path in markdown_files if ".git" not in path.parts]
     errors.extend(missing_from_index(index_topic, markdown_rel))

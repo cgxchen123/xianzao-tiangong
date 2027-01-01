@@ -198,6 +198,25 @@ class HistoryReadmeTests(unittest.TestCase):
         errors = cd.check_history_readme(readme, ["2026-09-29-v5.3.6"])
         self.assertIn("history/README.md: 2026-10-01 entry has no matching history/ directory", errors)
 
+class StatusBaselineTests(unittest.TestCase):
+    def test_matching_baseline(self):
+        self.assertEqual(
+            cd.check_status_baseline("当前工程基线为 v5.4.0，已进入验证阶段。", "当前 tag：`v5.4.0`\n"),
+            [],
+        )
+
+    def test_missing_project_status_baseline_reported(self):
+        errors = cd.check_status_baseline("当前工程基线为 v5.3.6", "当前 tag：`v5.4.0`\n")
+        self.assertEqual(errors, ["docs/PROJECT_STATUS.md: current baseline v5.4.0 not mentioned"])
+
+    def test_missing_repository_status_tag_reported(self):
+        errors = cd.check_status_baseline("当前工程基线为 v5.4.0", "当前 tag：`v5.3.6`\n")
+        self.assertEqual(errors, ["docs/REPOSITORY_STATUS.md: current tag v5.4.0 not mentioned"])
+
+    def test_both_missing_reported(self):
+        errors = cd.check_status_baseline("", "")
+        self.assertEqual(len(errors), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
