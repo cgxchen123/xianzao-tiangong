@@ -27,6 +27,7 @@
 - 状态文档基线检查：`scripts/check_docs.py` 校验 `docs/PROJECT_STATUS.md` 写明当前工程基线 v5.4.0、`docs/REPOSITORY_STATUS.md` 写明当前 tag `v5.4.0`（`scripts/test_check_docs.py` 共 33 项测试）
 - 主题索引重复条目检查：`scripts/check_docs.py` 校验 `docs/INDEX_BY_TOPIC.md` 同一文档不得重复列出（`scripts/test_check_docs.py` 共 36 项测试）
 - CHANGELOG 与历史归档一致性检查：`scripts/check_docs.py` 校验 `history/` 每个版本目录在 `CHANGELOG.md` 有对应 `## vX.Y.Z — YYYY-MM-DD` 标题且日期一致、每个 CHANGELOG 版本都有 `history/` 目录、版本按日期倒序排列（`scripts/test_check_docs.py` 共 41 项测试）
+- 发布归档说明检查：`scripts/check_docs.py` 校验 `releases/README.md` 的「当前版本」等于最新 `history/` 版本且该版本有对应 `releases/` 目录（`scripts/test_check_docs.py` 共 45 项测试）
 
 ## 当前未完成
 

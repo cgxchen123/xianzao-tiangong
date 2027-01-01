@@ -241,6 +241,25 @@ def check_changelog_archives(changelog, history_dirs):
     return errors
 
 
+def check_release_readme(release_readme, history_dirs, release_dirs):
+    errors = []
+    match = re.search(r"当前版本：(v\S+)", release_readme)
+    if not match:
+        return ["releases/README.md: missing 当前版本"]
+    current = match.group(1)
+    if not history_dirs:
+        return ["releases/README.md: no history/ version directories found"]
+    latest_name = history_dirs[-1]
+    latest_version = VERSION_DIR_RE.match(latest_name).group(2)
+    if current != latest_version:
+        errors.append(
+            f"releases/README.md: 当前版本 {current} != latest history version {latest_version}"
+        )
+    if latest_name not in release_dirs:
+        errors.append(f"releases/README.md: latest version has no releases/{latest_name} directory")
+    return errors
+
+
 def main():
     errors = []
 
@@ -274,15 +293,17 @@ def main():
     errors.extend(missing_from_index(index_topic, markdown_rel))
     errors.extend(check_index_duplicates(index_topic))
     index_date = (ROOT / "docs/INDEX_BY_DATE.md").read_text(encoding="utf-8")
-    errors.extend(
-        check_version_archives(index_date, version_dirs(ROOT, "history"), version_dirs(ROOT, "releases"))
-    )
+    history_dirs = version_dirs(ROOT, "history")
+    release_dirs = version_dirs(ROOT, "releases")
+    errors.extend(check_version_archives(index_date, history_dirs, release_dirs))
     history_index = (ROOT / "docs/HISTORY_INDEX.md").read_text(encoding="utf-8")
     version_history = (ROOT / "docs/VERSION_HISTORY_DETAILED.md").read_text(encoding="utf-8")
     errors.extend(check_history_versions(history_index, version_history))
     history_readme = (ROOT / "history/README.md").read_text(encoding="utf-8")
-    errors.extend(check_history_readme(history_readme, version_dirs(ROOT, "history")))
-    errors.extend(check_changelog_archives(changelog, version_dirs(ROOT, "history")))
+    errors.extend(check_history_readme(history_readme, history_dirs))
+    errors.extend(check_changelog_archives(changelog, history_dirs))
+    release_readme = (ROOT / "releases/README.md").read_text(encoding="utf-8")
+    errors.extend(check_release_readme(release_readme, history_dirs, release_dirs))
 
     for path in markdown_files:
         if ".git" in path.parts:

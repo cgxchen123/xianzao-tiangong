@@ -261,5 +261,36 @@ class ChangelogArchiveTests(unittest.TestCase):
         self.assertIn("CHANGELOG.md: v5.4.0 (2026-10-07) listed after v5.3.6 (2026-09-29)", errors)
 
 
+class ReleaseReadmeTests(unittest.TestCase):
+    HISTORY = ["2026-09-29-v5.3.6", "2026-10-07-v5.4.0"]
+    RELEASES = ["2026-09-29-v5.3.6", "2026-10-07-v5.4.0"]
+
+    def test_matching_version_passes(self):
+        self.assertEqual(
+            cd.check_release_readme("当前版本：v5.4.0\n", self.HISTORY, self.RELEASES),
+            [],
+        )
+
+    def test_missing_version_reported(self):
+        self.assertEqual(
+            cd.check_release_readme("# 发布归档\n", self.HISTORY, self.RELEASES),
+            ["releases/README.md: missing 当前版本"],
+        )
+
+    def test_version_mismatch_reported(self):
+        errors = cd.check_release_readme("当前版本：v5.3.6\n", self.HISTORY, self.RELEASES)
+        self.assertIn(
+            "releases/README.md: 当前版本 v5.3.6 != latest history version v5.4.0", errors
+        )
+
+    def test_missing_release_directory_reported(self):
+        errors = cd.check_release_readme(
+            "当前版本：v5.4.0\n", self.HISTORY, ["2026-09-29-v5.3.6"]
+        )
+        self.assertIn(
+            "releases/README.md: latest version has no releases/2026-10-07-v5.4.0 directory", errors
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
