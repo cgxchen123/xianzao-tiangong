@@ -62,7 +62,7 @@ v5.4.0 的回归要求：
 └─ SOURCE_MIGRATION.md       # 源码与二进制材料的归档状态
 ```
 
-## 运行
+## 快速开始
 
 本仓库不包含源码与启动脚本。完整交付包 `芯造天工_v5.4.0_GitHub整理版.zip`（SHA-256 见 [SOURCE_MIGRATION.md](SOURCE_MIGRATION.md)）解压后：
 
@@ -72,6 +72,23 @@ v5.4.0 的回归要求：
 - 完整验证：`./04_开发与测试/02_验证脚本/run_full_validation.sh`
 
 本地交付包的目录说明见 [docs/REPOSITORY_LAYOUT.md](docs/REPOSITORY_LAYOUT.md)。
+
+## 用法
+
+本仓库是项目档案与版本索引，按以下入口阅读：
+
+- [ROADMAP.md](ROADMAP.md)：产品路线与档案维护计划的总入口
+- `docs/`：项目状态、架构、版本历史、证据台账、仓库结构与测试说明
+- `releases/`：发布记录与 SHA-256 校验值
+- [SOURCE_MIGRATION.md](SOURCE_MIGRATION.md)：源码与二进制材料的归档状态
+- `competition/2026-AIC/`：比赛提交资料索引与边界说明
+- `history/`：历史版本说明
+
+修改文档后运行本地校验（CI 同样执行）：
+
+```bash
+python scripts/check_docs.py
+```
 
 ## 当前验证口径
 
@@ -105,3 +122,11 @@ v5.4.0 是基于 v5.3.6 历史工程基线做的比赛收口版本，不改写�
 3. 证据只支持到什么范围？
 
 没有原始证据的数据统一写“待验证”，不拿测试夹具、演示状态或模型输出冒充真实应用成果。
+
+## 贡献
+
+修改前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，安全披露流程见 [SECURITY.md](SECURITY.md)。提交前请运行 `python scripts/check_docs.py` 确认文档与本地链接检查通过。
+
+## 许可证
+
+专有许可（All rights reserved），版权归陈嘉豪所有，详见 [LICENSE](LICENSE)。
