@@ -52,6 +52,7 @@
 - 为 `scripts/check_docs.py` 增加 ROADMAP 测试数一致性检查（`check_roadmap_test_count`）：ROADMAP「已完成」最后一条「共 N 项」必须等于 `scripts/test_*.py` 的实际测试数；补 4 项测试（共 58 项）。
 - 为 `scripts/check_docs.py` 增加主题索引链接文字一致性检查（`check_topic_index_labels`）：`docs/INDEX_BY_TOPIC.md` 中每个本地链接的显示文字必须等于目标文件相对仓库根的路径；补 4 项测试（共 62 项）。
 - 为 `scripts/check_docs.py` 增加状态文档测试数检查（`check_repository_status_test_count`）与仓库结构说明路径检查（`check_repository_layout`）：`docs/REPOSITORY_STATUS.md` 最后一条「共 N 项测试」等于实际测试数、`docs/REPOSITORY_LAYOUT.md`「GitHub 仓库当前结构」列出的路径都存在；补 7 项测试（共 69 项）。
+- 为 `scripts/check_docs.py` 增加日期索引版本标签一致性检查（`check_index_date_labels`）：`docs/INDEX_BY_DATE.md` 表格中指向 `history/` 目录的链接文字必须以该目录版本号开头；补 4 项测试（共 73 项）。
 - README 增加「文档索引」小节；`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为 Markdown 链接，纳入 `scripts/check_docs.py` 的本地链接校验。
 
 ### 持续维护

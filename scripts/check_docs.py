@@ -156,6 +156,35 @@ def check_version_archives(index_date, history_dirs, release_dirs, root=ROOT):
     return errors
 
 
+INDEX_DATE_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+
+
+def check_index_date_labels(index_date, root=ROOT):
+    errors = []
+    for line in index_date.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or not re.match(r"^\d{4}-\d{2}-\d{2}$", cells[0]):
+            continue
+        for label, target in INDEX_DATE_LINK_RE.findall(cells[1]):
+            target = target.split("#")[0]
+            if not target.startswith("../history/"):
+                continue
+            parts = target.split("/")
+            if len(parts) < 4 or parts[1] != "history":
+                continue
+            match = VERSION_DIR_RE.match(parts[2])
+            if not match:
+                continue
+            version = match.group(2)
+            if not label.startswith(version):
+                errors.append(
+                    f"docs/INDEX_BY_DATE.md: label {label} for {target} does not start with version {version}"
+                )
+    return errors
+
+
 def _table_versions(text, column):
     versions = set()
     for line in text.splitlines():
@@ -420,6 +449,7 @@ def main():
     history_dirs = version_dirs(ROOT, "history")
     release_dirs = version_dirs(ROOT, "releases")
     errors.extend(check_version_archives(index_date, history_dirs, release_dirs))
+    errors.extend(check_index_date_labels(index_date, ROOT))
     history_index = (ROOT / "docs/HISTORY_INDEX.md").read_text(encoding="utf-8")
     version_history = (ROOT / "docs/VERSION_HISTORY_DETAILED.md").read_text(encoding="utf-8")
     errors.extend(check_history_versions(history_index, version_history))

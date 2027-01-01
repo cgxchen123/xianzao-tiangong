@@ -162,6 +162,30 @@ class VersionArchiveTests(unittest.TestCase):
         self.assertIn("releases/2026-10-07-v5.4.0: no matching history/2026-10-07-v5.4.0 directory", errors)
 
 
+class IndexDateLabelTests(unittest.TestCase):
+    def test_repository_date_labels_match(self):
+        index_date = (cd.ROOT / "docs/INDEX_BY_DATE.md").read_text(encoding="utf-8")
+        self.assertEqual(cd.check_index_date_labels(index_date, cd.ROOT), [])
+
+    def test_version_prefix_label_passes(self):
+        index_date = "| 2026-09-29 | [v5.3.6-final-release](../history/2026-09-29-v5.3.6/README.md) | 正式交付基线 |\n"
+        self.assertEqual(cd.check_index_date_labels(index_date, cd.ROOT), [])
+
+    def test_label_mismatch_reported(self):
+        index_date = "| 2026-09-29 | [v5.3.5](../history/2026-09-29-v5.3.6/README.md) | 正式交付基线 |\n"
+        self.assertEqual(
+            cd.check_index_date_labels(index_date, cd.ROOT),
+            [
+                "docs/INDEX_BY_DATE.md: label v5.3.5 for ../history/2026-09-29-v5.3.6/README.md "
+                "does not start with version v5.3.6"
+            ],
+        )
+
+    def test_non_history_links_skipped(self):
+        index_date = "| 2026-10-07 | [HISTORY_INDEX](HISTORY_INDEX.md) | 说明 |\n"
+        self.assertEqual(cd.check_index_date_labels(index_date, cd.ROOT), [])
+
+
 class HistoryVersionTests(unittest.TestCase):
     def test_matching_version_tables_pass(self):
         index = "| 阶段 | 版本标记 | 主题 |\n|---|---|---|\n| 1 | v5.3.6-final-release | 正式交付 |\n| 2 | v5.4.0 | 基线 |\n"
