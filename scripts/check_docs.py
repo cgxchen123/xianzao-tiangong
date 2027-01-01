@@ -112,6 +112,7 @@ def check_index_duplicates(index_text):
 
 
 VERSION_DIR_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(v\d+\.\d+\.\d+.*)$")
+CHANGELOG_ENTRY_RE = re.compile(r"^## (v\S+) — (\d{4}-\d{2}-\d{2})\s*$", re.M)
 
 
 def version_dirs(root, name):
@@ -211,6 +212,35 @@ def check_history_readme(history_readme, history_dirs):
     return errors
 
 
+def check_changelog_archives(changelog, history_dirs):
+    errors = []
+    entries = {}
+    order = []
+    for match in CHANGELOG_ENTRY_RE.finditer(changelog):
+        version, date_part = match.group(1), match.group(2)
+        entries[version] = date_part
+        order.append((version, date_part))
+    for name in history_dirs:
+        match = VERSION_DIR_RE.match(name)
+        date_part, version_part = match.group(1), match.group(2)
+        if version_part not in entries:
+            errors.append(f"CHANGELOG.md: missing {version_part} entry for history/{name}")
+        elif entries[version_part] != date_part:
+            errors.append(
+                f"CHANGELOG.md: {version_part} dated {entries[version_part]} but history/{name} directory date is {date_part}"
+            )
+    known = set(history_dirs)
+    for version, date_part in order:
+        if f"{date_part}-{version}" not in known:
+            errors.append(f"CHANGELOG.md: {version} has no matching history/ directory")
+    for (prev_version, prev_date), (version, date_part) in zip(order, order[1:]):
+        if date_part > prev_date:
+            errors.append(
+                f"CHANGELOG.md: {version} ({date_part}) listed after {prev_version} ({prev_date})"
+            )
+    return errors
+
+
 def main():
     errors = []
 
@@ -252,6 +282,7 @@ def main():
     errors.extend(check_history_versions(history_index, version_history))
     history_readme = (ROOT / "history/README.md").read_text(encoding="utf-8")
     errors.extend(check_history_readme(history_readme, version_dirs(ROOT, "history")))
+    errors.extend(check_changelog_archives(changelog, version_dirs(ROOT, "history")))
 
     for path in markdown_files:
         if ".git" in path.parts:

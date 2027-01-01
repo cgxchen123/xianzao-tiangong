@@ -231,5 +231,35 @@ class StatusBaselineTests(unittest.TestCase):
         self.assertEqual(len(errors), 2)
 
 
+class ChangelogArchiveTests(unittest.TestCase):
+    CHANGELOG = "## v5.4.0 — 2026-10-07\n\nx\n\n## v5.3.6 — 2026-09-29\n\ny\n"
+    DIRS = ["2026-09-29-v5.3.6", "2026-10-07-v5.4.0"]
+
+    def test_matching_entries_pass(self):
+        self.assertEqual(cd.check_changelog_archives(self.CHANGELOG, self.DIRS), [])
+
+    def test_missing_changelog_entry_reported(self):
+        errors = cd.check_changelog_archives("## v5.4.0 — 2026-10-07\n\nx\n", self.DIRS)
+        self.assertIn("CHANGELOG.md: missing v5.3.6 entry for history/2026-09-29-v5.3.6", errors)
+
+    def test_date_mismatch_reported(self):
+        changelog = "## v5.4.0 — 2026-10-08\n\nx\n\n## v5.3.6 — 2026-09-29\n\ny\n"
+        errors = cd.check_changelog_archives(changelog, self.DIRS)
+        self.assertIn(
+            "CHANGELOG.md: v5.4.0 dated 2026-10-08 but history/2026-10-07-v5.4.0 directory date is 2026-10-07",
+            errors,
+        )
+
+    def test_version_without_history_dir_reported(self):
+        changelog = self.CHANGELOG + "\n## v5.5.0 — 2026-10-20\n\nz\n"
+        errors = cd.check_changelog_archives(changelog, self.DIRS)
+        self.assertIn("CHANGELOG.md: v5.5.0 has no matching history/ directory", errors)
+
+    def test_out_of_order_versions_reported(self):
+        changelog = "## v5.3.6 — 2026-09-29\n\ny\n\n## v5.4.0 — 2026-10-07\n\nx\n"
+        errors = cd.check_changelog_archives(changelog, self.DIRS)
+        self.assertIn("CHANGELOG.md: v5.4.0 (2026-10-07) listed after v5.3.6 (2026-09-29)", errors)
+
+
 if __name__ == "__main__":
     unittest.main()
