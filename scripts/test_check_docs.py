@@ -438,5 +438,58 @@ class HistoryDetailDateTests(unittest.TestCase):
             )
 
 
+class RepositoryStatusTestCountTests(unittest.TestCase):
+    def test_latest_count_matches_total(self):
+        status = "- 检查一（`scripts/test_check_docs.py` 共 4 项测试）\n- 检查二（`scripts/test_check_docs.py` 共 6 项测试）\n"
+        self.assertEqual(cd.check_repository_status_test_count(status, 6), [])
+
+    def test_mismatched_count_reported(self):
+        status = "- 检查一（`scripts/test_check_docs.py` 共 4 项测试）\n"
+        self.assertEqual(
+            cd.check_repository_status_test_count(status, 6),
+            ["docs/REPOSITORY_STATUS.md: test count 4 does not match 6 tests"],
+        )
+
+    def test_missing_count_reported(self):
+        errors = cd.check_repository_status_test_count("# 状态\n", 6)
+        self.assertEqual(errors, ["docs/REPOSITORY_STATUS.md: missing test count (共 N 项测试)"])
+
+
+class RepositoryLayoutTests(unittest.TestCase):
+    def test_repository_layout_paths_exist(self):
+        layout = (cd.ROOT / "docs/REPOSITORY_LAYOUT.md").read_text(encoding="utf-8")
+        self.assertEqual(cd.check_repository_layout(layout, cd.ROOT), [])
+
+    def test_missing_path_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            layout = (
+                "# 仓库结构说明\n\n## GitHub 仓库当前结构\n\n"
+                "- `docs/`：说明。\n- `missing/`：说明。\n\n"
+                "## 本地完整交付包结构（未入库）\n\n- `01_程序`：说明。\n"
+            )
+            self.assertEqual(
+                cd.check_repository_layout(layout, root),
+                ["docs/REPOSITORY_LAYOUT.md: missing path missing"],
+            )
+
+    def test_local_package_section_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            layout = (
+                "## GitHub 仓库当前结构\n\n- `docs/`：说明。\n\n"
+                "## 本地完整交付包结构（未入库）\n\n- `01_程序`：说明。\n"
+            )
+            self.assertEqual(cd.check_repository_layout(layout, root), [])
+
+    def test_missing_section_reported(self):
+        self.assertEqual(
+            cd.check_repository_layout("# 仓库结构说明\n", cd.ROOT),
+            ["docs/REPOSITORY_LAYOUT.md: missing GitHub 仓库当前结构 section"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

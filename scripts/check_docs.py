@@ -356,6 +356,30 @@ def check_roadmap_test_count(roadmap, total):
     return []
 
 
+STATUS_TEST_COUNT_RE = re.compile(r"共 (\d+) 项测试")
+
+
+def check_repository_status_test_count(status_text, total):
+    counts = STATUS_TEST_COUNT_RE.findall(status_text)
+    if not counts:
+        return ["docs/REPOSITORY_STATUS.md: missing test count (共 N 项测试)"]
+    if int(counts[-1]) != total:
+        return [f"docs/REPOSITORY_STATUS.md: test count {counts[-1]} does not match {total} tests"]
+    return []
+
+
+def check_repository_layout(layout_text, root=ROOT):
+    match = re.search(r"^## GitHub 仓库当前结构\s*$(.*?)(?=^## |\Z)", layout_text, re.S | re.M)
+    if not match:
+        return ["docs/REPOSITORY_LAYOUT.md: missing GitHub 仓库当前结构 section"]
+    errors = []
+    for rel in re.findall(r"^- `([^`]+)`", match.group(1), re.M):
+        path = rel.rstrip("/")
+        if not (root / path).exists():
+            errors.append(f"docs/REPOSITORY_LAYOUT.md: missing path {path}")
+    return errors
+
+
 def main():
     errors = []
 
@@ -385,6 +409,9 @@ def main():
     project_status = (ROOT / "docs/PROJECT_STATUS.md").read_text(encoding="utf-8")
     repository_status = (ROOT / "docs/REPOSITORY_STATUS.md").read_text(encoding="utf-8")
     errors.extend(check_status_baseline(project_status, repository_status))
+    errors.extend(check_repository_status_test_count(repository_status, count_tests(ROOT / "scripts")))
+    repository_layout = (ROOT / "docs/REPOSITORY_LAYOUT.md").read_text(encoding="utf-8")
+    errors.extend(check_repository_layout(repository_layout))
     index_topic = (ROOT / "docs/INDEX_BY_TOPIC.md").read_text(encoding="utf-8")
     markdown_rel = [path.relative_to(ROOT).as_posix() for path in markdown_files if ".git" not in path.parts]
     errors.extend(missing_from_index(index_topic, markdown_rel))

@@ -1,6 +1,6 @@
 # GitHub 仓库状态
 
-更新时间：2027-01-01
+更新时间：2027-01-02
 
 仓库：`cgxchen123/xianzao-tiangong`（原仓库名 `-`，已重命名）
 
@@ -30,6 +30,9 @@
 - 发布归档说明检查：`scripts/check_docs.py` 校验 `releases/README.md` 的「当前版本」等于最新 `history/` 版本且该版本有对应 `releases/` 目录（`scripts/test_check_docs.py` 共 45 项测试）
 - README 文档索引完整性检查：`scripts/check_docs.py` 校验 README「文档索引」小节列出的 `docs/*.md` 链接与 `docs/` 下全部 Markdown 文件一一对应（`scripts/test_check_docs.py` 共 49 项测试）
 - 历史版本日期一致性检查：`scripts/check_docs.py` 校验 `history/` 每个版本目录 README 的「日期」与 `docs/VERSION_HISTORY_DETAILED.md` 表中对应版本日期都等于目录日期（`scripts/test_check_docs.py` 共 54 项测试）
+- ROADMAP 测试数一致性检查：`scripts/check_docs.py` 校验 ROADMAP「已完成」最后一条「共 N 项」等于 `scripts/test_*.py` 的实际测试数（`scripts/test_check_docs.py` 共 58 项测试）
+- 主题索引链接文字一致性检查：`scripts/check_docs.py` 校验 `docs/INDEX_BY_TOPIC.md` 中每个本地链接的显示文字等于目标文件相对仓库根的路径（`scripts/test_check_docs.py` 共 62 项测试）
+- 状态与结构文档一致性检查：`scripts/check_docs.py` 校验 `docs/REPOSITORY_STATUS.md` 最后一条「共 N 项测试」等于实际测试数、`docs/REPOSITORY_LAYOUT.md`「GitHub 仓库当前结构」列出的路径都存在（`scripts/test_check_docs.py` 共 69 项测试）
 
 ## 当前未完成
 
