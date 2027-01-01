@@ -71,6 +71,15 @@ class BaselineTests(unittest.TestCase):
         self.assertIn("CHANGELOG.md", errors[0])
 
 
+class RoadmapBaselineTests(unittest.TestCase):
+    def test_matching_baseline(self):
+        self.assertEqual(cd.check_roadmap_baseline("当前基线：v5.4.0（2026-10-07）\n"), [])
+
+    def test_missing_baseline_reported(self):
+        errors = cd.check_roadmap_baseline("当前基线：v5.3.6\n")
+        self.assertEqual(errors, ["ROADMAP.md: current baseline v5.4.0 not mentioned"])
+
+
 class IndexCoverageTests(unittest.TestCase):
     def test_all_documents_indexed(self):
         index = "## 核心\n\n- [docs/TESTING.md](TESTING.md)\n- [README.md](../README.md)\n"

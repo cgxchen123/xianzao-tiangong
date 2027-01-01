@@ -52,6 +52,12 @@ def check_baseline(readme, changelog):
     return errors
 
 
+def check_roadmap_baseline(roadmap):
+    if "当前基线：v5.4.0" not in roadmap:
+        return ["ROADMAP.md: current baseline v5.4.0 not mentioned"]
+    return []
+
+
 def missing_from_index(index_text, markdown_files):
     indexed = set()
     for target in local_links(index_text):
@@ -100,6 +106,8 @@ def main():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     errors.extend(check_baseline(readme, changelog))
+    roadmap = (ROOT / "ROADMAP.md").read_text(encoding="utf-8")
+    errors.extend(check_roadmap_baseline(roadmap))
     index_topic = (ROOT / "docs/INDEX_BY_TOPIC.md").read_text(encoding="utf-8")
     markdown_rel = [path.relative_to(ROOT).as_posix() for path in markdown_files if ".git" not in path.parts]
     errors.extend(missing_from_index(index_topic, markdown_rel))
