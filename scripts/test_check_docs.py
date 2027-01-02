@@ -515,5 +515,42 @@ class RepositoryLayoutTests(unittest.TestCase):
         )
 
 
+class WorkflowCommandTests(unittest.TestCase):
+    def test_repository_workflow_runs_checks_and_tests(self):
+        self.assertEqual(cd.check_workflow_commands(cd.ROOT), [])
+
+    def test_missing_doc_check_command_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            workflow = root / ".github/workflows/ci.yml"
+            workflow.parent.mkdir(parents=True)
+            workflow.write_text(
+                'run: python -m unittest discover -s scripts -p "test_*.py" -v\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                cd.check_workflow_commands(root),
+                [".github/workflows/ci.yml: missing command python scripts/check_docs.py"],
+            )
+
+    def test_missing_test_command_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            workflow = root / ".github/workflows/ci.yml"
+            workflow.parent.mkdir(parents=True)
+            workflow.write_text("run: python scripts/check_docs.py\n", encoding="utf-8")
+            self.assertEqual(
+                cd.check_workflow_commands(root),
+                ['.github/workflows/ci.yml: missing command python -m unittest discover -s scripts -p "test_*.py"'],
+            )
+
+    def test_missing_workflow_file_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(
+                cd.check_workflow_commands(Path(tmp)),
+                [".github/workflows/ci.yml: missing"],
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

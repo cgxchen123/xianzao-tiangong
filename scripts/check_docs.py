@@ -409,6 +409,24 @@ def check_repository_layout(layout_text, root=ROOT):
     return errors
 
 
+WORKFLOW_COMMANDS = (
+    "python scripts/check_docs.py",
+    'python -m unittest discover -s scripts -p "test_*.py"',
+)
+
+
+def check_workflow_commands(root=ROOT):
+    path = root / ".github/workflows/ci.yml"
+    if not path.is_file():
+        return [".github/workflows/ci.yml: missing"]
+    text = path.read_text(encoding="utf-8")
+    return [
+        f".github/workflows/ci.yml: missing command {command}"
+        for command in WORKFLOW_COMMANDS
+        if command not in text
+    ]
+
+
 def main():
     errors = []
 
@@ -441,6 +459,7 @@ def main():
     errors.extend(check_repository_status_test_count(repository_status, count_tests(ROOT / "scripts")))
     repository_layout = (ROOT / "docs/REPOSITORY_LAYOUT.md").read_text(encoding="utf-8")
     errors.extend(check_repository_layout(repository_layout))
+    errors.extend(check_workflow_commands(ROOT))
     index_topic = (ROOT / "docs/INDEX_BY_TOPIC.md").read_text(encoding="utf-8")
     markdown_rel = [path.relative_to(ROOT).as_posix() for path in markdown_files if ".git" not in path.parts]
     errors.extend(missing_from_index(index_topic, markdown_rel))
