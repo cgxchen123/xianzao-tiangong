@@ -594,6 +594,30 @@ class TopicSectionTests(unittest.TestCase):
         self.assertEqual(cd.check_topic_sections(index), [])
 
 
+class IndexDateDescriptionTests(unittest.TestCase):
+    def test_rows_with_descriptions_pass(self):
+        index = "| 日期 | 版本/事件 | 说明 |\n|---|---|---|\n| 2026-09-29 | [v5.3.6](x.md) | 正式交付基线 |\n"
+        self.assertEqual(cd.check_index_date_descriptions(index), [])
+
+    def test_empty_description_reported(self):
+        index = "| 2026-09-29 | [v5.3.6](x.md) |  |\n"
+        self.assertEqual(
+            cd.check_index_date_descriptions(index),
+            ["docs/INDEX_BY_DATE.md: 2026-09-29 row is missing a description"],
+        )
+
+    def test_missing_description_column_reported(self):
+        index = "| 2026-09-29 | [v5.3.6](x.md) |\n"
+        self.assertEqual(
+            cd.check_index_date_descriptions(index),
+            ["docs/INDEX_BY_DATE.md: 2026-09-29 row is missing a description"],
+        )
+
+    def test_repository_index_date_rows_have_descriptions(self):
+        index = (cd.ROOT / "docs/INDEX_BY_DATE.md").read_text(encoding="utf-8")
+        self.assertEqual(cd.check_index_date_descriptions(index), [])
+
+
 class RepositoryStatusTestCountTests(unittest.TestCase):
     def test_latest_count_matches_total(self):
         status = "- 检查一（`scripts/test_check_docs.py` 共 4 项测试）\n- 检查二（`scripts/test_check_docs.py` 共 6 项测试）\n"
