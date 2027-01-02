@@ -479,6 +479,28 @@ class RepositoryStatusTestCountTests(unittest.TestCase):
         self.assertEqual(errors, ["docs/REPOSITORY_STATUS.md: missing test count (共 N 项测试)"])
 
 
+class TestingDocCountTests(unittest.TestCase):
+    def test_latest_count_matches_total(self):
+        text = "- `scripts/test_check_docs.py`：共 4 项测试\n- `scripts/test_check_docs.py`：共 6 项测试\n"
+        self.assertEqual(cd.check_testing_doc_count(text, 6), [])
+
+    def test_mismatched_count_reported(self):
+        text = "- `scripts/test_check_docs.py`：共 4 项测试\n"
+        self.assertEqual(
+            cd.check_testing_doc_count(text, 6),
+            ["docs/TESTING.md: test count 4 does not match 6 tests"],
+        )
+
+    def test_missing_count_reported(self):
+        errors = cd.check_testing_doc_count("# 测试与证据\n", 6)
+        self.assertEqual(errors, ["docs/TESTING.md: missing test count (共 N 项测试)"])
+
+    def test_repository_testing_doc_matches(self):
+        testing = (cd.ROOT / "docs/TESTING.md").read_text(encoding="utf-8")
+        total = cd.count_tests(cd.ROOT / "scripts")
+        self.assertEqual(cd.check_testing_doc_count(testing, total), [])
+
+
 class RepositoryLayoutTests(unittest.TestCase):
     def test_repository_layout_paths_exist(self):
         layout = (cd.ROOT / "docs/REPOSITORY_LAYOUT.md").read_text(encoding="utf-8")

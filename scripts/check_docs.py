@@ -397,6 +397,15 @@ def check_repository_status_test_count(status_text, total):
     return []
 
 
+def check_testing_doc_count(testing_text, total):
+    counts = STATUS_TEST_COUNT_RE.findall(testing_text)
+    if not counts:
+        return ["docs/TESTING.md: missing test count (共 N 项测试)"]
+    if int(counts[-1]) != total:
+        return [f"docs/TESTING.md: test count {counts[-1]} does not match {total} tests"]
+    return []
+
+
 def check_repository_layout(layout_text, root=ROOT):
     match = re.search(r"^## GitHub 仓库当前结构\s*$(.*?)(?=^## |\Z)", layout_text, re.S | re.M)
     if not match:
@@ -457,6 +466,8 @@ def main():
     repository_status = (ROOT / "docs/REPOSITORY_STATUS.md").read_text(encoding="utf-8")
     errors.extend(check_status_baseline(project_status, repository_status))
     errors.extend(check_repository_status_test_count(repository_status, count_tests(ROOT / "scripts")))
+    testing_doc = (ROOT / "docs/TESTING.md").read_text(encoding="utf-8")
+    errors.extend(check_testing_doc_count(testing_doc, count_tests(ROOT / "scripts")))
     repository_layout = (ROOT / "docs/REPOSITORY_LAYOUT.md").read_text(encoding="utf-8")
     errors.extend(check_repository_layout(repository_layout))
     errors.extend(check_workflow_commands(ROOT))

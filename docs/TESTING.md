@@ -28,6 +28,11 @@
 
 预期：BLOCKED，而不是生成“看起来完整”的可执行连接方案。
 
+## 当前仓库脚本测试
+
+- `scripts/test_check_docs.py`：共 81 项测试，运行 `python -m unittest discover -s scripts -p "test_*.py"`。
+- `scripts/check_docs.py`：运行 `python scripts/check_docs.py`，校验文档、索引与本文件的脚本测试数一致。
+
 ## 证据纪律
 
 工程测试证明的是“当前代码对当前测试集的行为”。它不能自动证明真实用户收益。真实效果需要独立的用户测试、对照实验或现场应用记录。
