@@ -400,6 +400,32 @@ def check_topic_index_labels(index_topic, root=ROOT):
     return errors
 
 
+def check_topic_sections(index_topic):
+    errors = []
+    current = None
+    count = 0
+    entries = 0
+    for line in index_topic.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("## "):
+            if current is not None and count == 0:
+                errors.append(f"docs/INDEX_BY_TOPIC.md: section '{current}' has no entries")
+            current = stripped[3:].strip()
+            count = 0
+            continue
+        if stripped.startswith("- ["):
+            if current is None:
+                errors.append("docs/INDEX_BY_TOPIC.md: entry outside any section")
+            else:
+                count += 1
+            entries += 1
+    if current is not None and count == 0:
+        errors.append(f"docs/INDEX_BY_TOPIC.md: section '{current}' has no entries")
+    if entries == 0:
+        errors.append("docs/INDEX_BY_TOPIC.md: missing entries")
+    return errors
+
+
 def check_readme_doc_index(readme, docs_files):
     match = re.search(r"^### 文档索引\s*$(.*?)^## ", readme, re.S | re.M)
     if not match:
@@ -562,6 +588,7 @@ def main():
     docs_files = sorted(p.name for p in (ROOT / "docs").glob("*.md"))
     errors.extend(check_readme_doc_index(readme, docs_files))
     errors.extend(check_topic_index_labels(index_topic, ROOT))
+    errors.extend(check_topic_sections(index_topic))
 
     for path in markdown_files:
         if ".git" in path.parts:

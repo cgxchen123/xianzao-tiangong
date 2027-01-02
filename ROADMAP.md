@@ -58,6 +58,7 @@
 - 为 `scripts/check_docs.py` 增加日期索引排序检查（`check_index_date_order`）：`docs/INDEX_BY_DATE.md` 表格日期列必须按日期升序排列（同日多行允许），出现更早日期时报错；补 4 项测试（共 85 项）。
 - 为 `scripts/check_docs.py` 增加版本历史日期排序检查（`check_history_date_order`）：`docs/VERSION_HISTORY_DETAILED.md` 表格日期列必须按日期升序排列（同日多行允许），出现更早日期时报错；补 4 项测试（共 89 项）。
 - 为 `scripts/check_docs.py` 增加版本历史索引顺序检查（`check_history_index_order`）：`docs/HISTORY_INDEX.md` 阶段号必须从 1 连续递增，版本顺序必须与 `docs/VERSION_HISTORY_DETAILED.md` 一致且行数相同；补 5 项测试（共 94 项）。
+- 为 `scripts/check_docs.py` 增加主题索引分类条目检查（`check_topic_sections`）：`docs/INDEX_BY_TOPIC.md` 每个分类标题下至少有一个条目、条目不得出现在分类标题之前且索引至少有一个条目；补 5 项测试（共 99 项）。
 - README 增加「文档索引」小节；`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为 Markdown 链接，纳入 `scripts/check_docs.py` 的本地链接校验。
 
 ### 持续维护

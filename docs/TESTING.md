@@ -30,7 +30,7 @@
 
 ## 当前仓库脚本测试
 
-- `scripts/test_check_docs.py`：共 94 项测试，运行 `python -m unittest discover -s scripts -p "test_*.py"`。
+- `scripts/test_check_docs.py`：共 99 项测试，运行 `python -m unittest discover -s scripts -p "test_*.py"`。
 - `scripts/check_docs.py`：运行 `python scripts/check_docs.py`，校验文档、索引与本文件的脚本测试数一致。
 
 ## 证据纪律

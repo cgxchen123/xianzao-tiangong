@@ -563,6 +563,37 @@ class HistoryIndexOrderTests(unittest.TestCase):
         self.assertEqual(cd.check_history_index_order(index, detail), [])
 
 
+class TopicSectionTests(unittest.TestCase):
+    def test_sections_with_entries_pass(self):
+        index = "# 按主题索引\n\n## 甲\n\n- [docs/A.md](A.md)\n\n## 乙\n\n- [docs/B.md](B.md)\n"
+        self.assertEqual(cd.check_topic_sections(index), [])
+
+    def test_empty_section_reported(self):
+        index = "## 甲\n\n- [docs/A.md](A.md)\n\n## 乙\n\n## 丙\n\n- [docs/C.md](C.md)\n"
+        self.assertEqual(
+            cd.check_topic_sections(index),
+            ["docs/INDEX_BY_TOPIC.md: section '乙' has no entries"],
+        )
+
+    def test_entry_outside_section_reported(self):
+        index = "# 按主题索引\n\n- [docs/A.md](A.md)\n\n## 甲\n\n- [docs/B.md](B.md)\n"
+        self.assertEqual(
+            cd.check_topic_sections(index),
+            ["docs/INDEX_BY_TOPIC.md: entry outside any section"],
+        )
+
+    def test_trailing_empty_section_reported(self):
+        index = "## 甲\n\n- [docs/A.md](A.md)\n\n## 乙\n"
+        self.assertEqual(
+            cd.check_topic_sections(index),
+            ["docs/INDEX_BY_TOPIC.md: section '乙' has no entries"],
+        )
+
+    def test_repository_topic_index_passes(self):
+        index = (cd.ROOT / "docs/INDEX_BY_TOPIC.md").read_text(encoding="utf-8")
+        self.assertEqual(cd.check_topic_sections(index), [])
+
+
 class RepositoryStatusTestCountTests(unittest.TestCase):
     def test_latest_count_matches_total(self):
         status = "- 检查一（`scripts/test_check_docs.py` 共 4 项测试）\n- 检查二（`scripts/test_check_docs.py` 共 6 项测试）\n"
