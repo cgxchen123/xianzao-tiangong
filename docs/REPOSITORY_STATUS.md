@@ -38,6 +38,7 @@
 - 测试文档测试数检查：`scripts/check_docs.py` 校验 `docs/TESTING.md` 的「共 N 项测试」等于实际测试数（`scripts/test_check_docs.py` 共 81 项测试）
 - 日期索引排序检查：`scripts/check_docs.py` 校验 `docs/INDEX_BY_DATE.md` 表格日期列按升序排列（`scripts/test_check_docs.py` 共 85 项测试）
 - 版本历史日期排序检查：`scripts/check_docs.py` 校验 `docs/VERSION_HISTORY_DETAILED.md` 表格日期列按升序排列（`scripts/test_check_docs.py` 共 89 项测试）
+- 版本历史索引顺序检查：`scripts/check_docs.py` 校验 `docs/HISTORY_INDEX.md` 阶段号从 1 连续递增、版本顺序与 `docs/VERSION_HISTORY_DETAILED.md` 一致且行数相同（`scripts/test_check_docs.py` 共 94 项测试）
 
 ## 当前未完成
 

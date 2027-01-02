@@ -517,6 +517,52 @@ class HistoryDateOrderTests(unittest.TestCase):
         self.assertEqual(cd.check_history_date_order(history), [])
 
 
+class HistoryIndexOrderTests(unittest.TestCase):
+    def _index(self, rows):
+        return "| 阶段 | 版本标记 | 主题 |\n|---|---|---|\n" + "".join(
+            f"| {stage} | {version} | 主题 |\n" for stage, version in rows
+        )
+
+    def _detail(self, versions):
+        return "| 日期 | 版本 | Commit | 主题 |\n|---|---|---|---|\n" + "".join(
+            f"| 2026-09-28 | {version} | abc1234 | 主题 |\n" for version in versions
+        )
+
+    def test_matching_stages_and_versions_pass(self):
+        index = self._index([(1, "v5.0.0-fused"), (2, "v5.4.0")])
+        detail = self._detail(["v5.0.0-fused", "v5.4.0"])
+        self.assertEqual(cd.check_history_index_order(index, detail), [])
+
+    def test_stage_gap_reported(self):
+        index = self._index([(1, "v5.0.0-fused"), (3, "v5.4.0")])
+        detail = self._detail(["v5.0.0-fused", "v5.4.0"])
+        self.assertEqual(
+            cd.check_history_index_order(index, detail),
+            ["docs/HISTORY_INDEX.md: stage 3 for v5.4.0 out of sequence (expected 2)"],
+        )
+
+    def test_version_order_mismatch_reported(self):
+        index = self._index([(1, "v5.0.0-fused"), (2, "v5.4.0")])
+        detail = self._detail(["v5.4.0", "v5.0.0-fused"])
+        self.assertEqual(
+            cd.check_history_index_order(index, detail),
+            ["docs/HISTORY_INDEX.md: version order differs from docs/VERSION_HISTORY_DETAILED.md at row 1 (v5.0.0-fused vs v5.4.0)"],
+        )
+
+    def test_row_count_mismatch_reported(self):
+        index = self._index([(1, "v5.0.0-fused"), (2, "v5.4.0")])
+        detail = self._detail(["v5.0.0-fused"])
+        self.assertEqual(
+            cd.check_history_index_order(index, detail),
+            ["docs/HISTORY_INDEX.md: 2 version rows but docs/VERSION_HISTORY_DETAILED.md has 1"],
+        )
+
+    def test_repository_history_index_matches_detailed(self):
+        index = (cd.ROOT / "docs/HISTORY_INDEX.md").read_text(encoding="utf-8")
+        detail = (cd.ROOT / "docs/VERSION_HISTORY_DETAILED.md").read_text(encoding="utf-8")
+        self.assertEqual(cd.check_history_index_order(index, detail), [])
+
+
 class RepositoryStatusTestCountTests(unittest.TestCase):
     def test_latest_count_matches_total(self):
         status = "- 检查一（`scripts/test_check_docs.py` 共 4 项测试）\n- 检查二（`scripts/test_check_docs.py` 共 6 项测试）\n"

@@ -57,6 +57,7 @@
 - 为 `scripts/check_docs.py` 增加 `docs/TESTING.md` 测试数检查（`check_testing_doc_count`）：校验 `docs/TESTING.md` 中「共 N 项测试」等于 `scripts/test_*.py` 的实际测试数，并在 `docs/TESTING.md` 新增「当前仓库脚本测试」小节；补 4 项测试（共 81 项）。
 - 为 `scripts/check_docs.py` 增加日期索引排序检查（`check_index_date_order`）：`docs/INDEX_BY_DATE.md` 表格日期列必须按日期升序排列（同日多行允许），出现更早日期时报错；补 4 项测试（共 85 项）。
 - 为 `scripts/check_docs.py` 增加版本历史日期排序检查（`check_history_date_order`）：`docs/VERSION_HISTORY_DETAILED.md` 表格日期列必须按日期升序排列（同日多行允许），出现更早日期时报错；补 4 项测试（共 89 项）。
+- 为 `scripts/check_docs.py` 增加版本历史索引顺序检查（`check_history_index_order`）：`docs/HISTORY_INDEX.md` 阶段号必须从 1 连续递增，版本顺序必须与 `docs/VERSION_HISTORY_DETAILED.md` 一致且行数相同；补 5 项测试（共 94 项）。
 - README 增加「文档索引」小节；`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为 Markdown 链接，纳入 `scripts/check_docs.py` 的本地链接校验。
 
 ### 持续维护

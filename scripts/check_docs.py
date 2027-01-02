@@ -316,6 +316,43 @@ def check_history_date_order(version_history):
     return errors
 
 
+def history_index_rows(history_index):
+    rows = []
+    for line in history_index.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 2 or not re.match(r"^\d+$", cells[0]) or not cells[1].startswith("v"):
+            continue
+        rows.append((int(cells[0]), cells[1]))
+    return rows
+
+
+def check_history_index_order(history_index, version_history):
+    rows = history_index_rows(history_index)
+    if not rows:
+        return ["docs/HISTORY_INDEX.md: missing version rows"]
+    errors = []
+    for expected, (stage, version) in enumerate(rows, start=1):
+        if stage != expected:
+            errors.append(
+                f"docs/HISTORY_INDEX.md: stage {stage} for {version} out of sequence (expected {expected})"
+            )
+    index_versions = [version for _, version in rows]
+    detail_versions = [version for _, version in _detail_entries(version_history)]
+    for position, (left, right) in enumerate(zip(index_versions, detail_versions), start=1):
+        if left != right:
+            errors.append(
+                f"docs/HISTORY_INDEX.md: version order differs from docs/VERSION_HISTORY_DETAILED.md at row {position} ({left} vs {right})"
+            )
+            break
+    if len(index_versions) != len(detail_versions):
+        errors.append(
+            f"docs/HISTORY_INDEX.md: {len(index_versions)} version rows but docs/VERSION_HISTORY_DETAILED.md has {len(detail_versions)}"
+        )
+    return errors
+
+
 def check_changelog_archives(changelog, history_dirs):
     errors = []
     entries = {}
@@ -519,6 +556,7 @@ def main():
     errors.extend(check_changelog_archives(changelog, history_dirs))
     errors.extend(check_history_detail_dates(version_history, history_dirs, ROOT))
     errors.extend(check_history_date_order(version_history))
+    errors.extend(check_history_index_order(history_index, version_history))
     release_readme = (ROOT / "releases/README.md").read_text(encoding="utf-8")
     errors.extend(check_release_readme(release_readme, history_dirs, release_dirs))
     docs_files = sorted(p.name for p in (ROOT / "docs").glob("*.md"))
