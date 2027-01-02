@@ -153,6 +153,8 @@ v5.4.0 是基于 v5.3.6 历史工程基线做的比赛收口版本，不改写�
 <!-- repo-stats:start -->
 ## 仓库数据
 
+[![Stars](https://img.shields.io/github/stars/cgxchen123/xianzao-tiangong?style=flat-square&label=Stars)](https://github.com/cgxchen123/xianzao-tiangong/stargazers) [![Forks](https://img.shields.io/github/forks/cgxchen123/xianzao-tiangong?style=flat-square&label=Forks)](https://github.com/cgxchen123/xianzao-tiangong/forks) [![Watchers](https://img.shields.io/github/watchers/cgxchen123/xianzao-tiangong?style=flat-square&label=Watchers)](https://github.com/cgxchen123/xianzao-tiangong/watchers)
+
 | 指标 | 数量 |
 | --- | ---: |
 | 收藏（Stars） | 0 |
