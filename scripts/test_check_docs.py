@@ -186,6 +186,27 @@ class IndexDateLabelTests(unittest.TestCase):
         self.assertEqual(cd.check_index_date_labels(index_date, cd.ROOT), [])
 
 
+class IndexDateOrderTests(unittest.TestCase):
+    def test_ascending_dates_pass(self):
+        index_date = "| 日期 | 版本/事件 | 说明 |\n|---|---|---|\n| 2026-09-29 | a | x |\n| 2026-10-07 | b | y |\n"
+        self.assertEqual(cd.check_index_date_order(index_date), [])
+
+    def test_out_of_order_date_reported(self):
+        index_date = "| 日期 | 版本/事件 | 说明 |\n|---|---|---|\n| 2026-10-07 | b | y |\n| 2026-09-29 | a | x |\n"
+        self.assertEqual(
+            cd.check_index_date_order(index_date),
+            ["docs/INDEX_BY_DATE.md: date 2026-09-29 is earlier than previous date 2026-10-07"],
+        )
+
+    def test_same_date_rows_allowed(self):
+        index_date = "| 日期 | 版本/事件 | 说明 |\n|---|---|---|\n| 2026-09-28 | a | x |\n| 2026-09-28 | b | y |\n"
+        self.assertEqual(cd.check_index_date_order(index_date), [])
+
+    def test_repository_index_dates_ascending(self):
+        index_date = (cd.ROOT / "docs/INDEX_BY_DATE.md").read_text(encoding="utf-8")
+        self.assertEqual(cd.check_index_date_order(index_date), [])
+
+
 class HistoryVersionTests(unittest.TestCase):
     def test_matching_version_tables_pass(self):
         index = "| 阶段 | 版本标记 | 主题 |\n|---|---|---|\n| 1 | v5.3.6-final-release | 正式交付 |\n| 2 | v5.4.0 | 基线 |\n"

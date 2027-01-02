@@ -36,6 +36,7 @@
 - 日期索引版本标签一致性检查：`scripts/check_docs.py` 校验 `docs/INDEX_BY_DATE.md` 表格中指向 `history/` 目录的链接文字以该目录版本号开头（如 `v5.3.6-final-release` 对应 `2026-09-29-v5.3.6`）（`scripts/test_check_docs.py` 共 73 项测试）
 - CI 工作流命令检查：`scripts/check_docs.py` 校验 `.github/workflows/ci.yml` 包含文档检查与脚本单元测试两条命令（`scripts/test_check_docs.py` 共 77 项测试）
 - 测试文档测试数检查：`scripts/check_docs.py` 校验 `docs/TESTING.md` 的「共 N 项测试」等于实际测试数（`scripts/test_check_docs.py` 共 81 项测试）
+- 日期索引排序检查：`scripts/check_docs.py` 校验 `docs/INDEX_BY_DATE.md` 表格日期列按升序排列（`scripts/test_check_docs.py` 共 85 项测试）
 
 ## 当前未完成
 

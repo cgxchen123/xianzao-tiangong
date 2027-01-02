@@ -55,6 +55,7 @@
 - 为 `scripts/check_docs.py` 增加日期索引版本标签一致性检查（`check_index_date_labels`）：`docs/INDEX_BY_DATE.md` 表格中指向 `history/` 目录的链接文字必须以该目录版本号开头；补 4 项测试（共 73 项）。
 - 为 `scripts/check_docs.py` 增加 CI 工作流命令检查（`check_workflow_commands`）：校验 `.github/workflows/ci.yml` 包含 `python scripts/check_docs.py` 与 `python -m unittest discover -s scripts -p "test_*.py"` 两条命令；补 4 项测试（共 77 项）。
 - 为 `scripts/check_docs.py` 增加 `docs/TESTING.md` 测试数检查（`check_testing_doc_count`）：校验 `docs/TESTING.md` 中「共 N 项测试」等于 `scripts/test_*.py` 的实际测试数，并在 `docs/TESTING.md` 新增「当前仓库脚本测试」小节；补 4 项测试（共 81 项）。
+- 为 `scripts/check_docs.py` 增加日期索引排序检查（`check_index_date_order`）：`docs/INDEX_BY_DATE.md` 表格日期列必须按日期升序排列（同日多行允许），出现更早日期时报错；补 4 项测试（共 85 项）。
 - README 增加「文档索引」小节；`docs/INDEX_BY_TOPIC.md` 与 `docs/INDEX_BY_DATE.md` 条目改为 Markdown 链接，纳入 `scripts/check_docs.py` 的本地链接校验。
 
 ### 持续维护

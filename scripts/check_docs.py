@@ -185,6 +185,24 @@ def check_index_date_labels(index_date, root=ROOT):
     return errors
 
 
+def check_index_date_order(index_date):
+    errors = []
+    previous = None
+    for line in index_date.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or not re.match(r"^\d{4}-\d{2}-\d{2}$", cells[0]):
+            continue
+        current = cells[0]
+        if previous is not None and current < previous:
+            errors.append(
+                f"docs/INDEX_BY_DATE.md: date {current} is earlier than previous date {previous}"
+            )
+        previous = current
+    return errors
+
+
 def _table_versions(text, column):
     versions = set()
     for line in text.splitlines():
@@ -480,6 +498,7 @@ def main():
     release_dirs = version_dirs(ROOT, "releases")
     errors.extend(check_version_archives(index_date, history_dirs, release_dirs))
     errors.extend(check_index_date_labels(index_date, ROOT))
+    errors.extend(check_index_date_order(index_date))
     history_index = (ROOT / "docs/HISTORY_INDEX.md").read_text(encoding="utf-8")
     version_history = (ROOT / "docs/VERSION_HISTORY_DETAILED.md").read_text(encoding="utf-8")
     errors.extend(check_history_versions(history_index, version_history))
