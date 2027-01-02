@@ -483,6 +483,40 @@ class HistoryDetailDateTests(unittest.TestCase):
             )
 
 
+class HistoryDateOrderTests(unittest.TestCase):
+    def test_ascending_dates_pass(self):
+        history = (
+            "| 日期 | 版本 | Commit | 主题 |\n|---|---|---|---|\n"
+            "| 2026-09-28 | v5.0.0-fused | 5c292e9 | 基线 |\n"
+            "| 2026-09-29 | v5.3.6-final-release | 8781b4f | 正式发布 |\n"
+            "| 2026-10-07 | v5.4.0 | — | 基线 |\n"
+        )
+        self.assertEqual(cd.check_history_date_order(history), [])
+
+    def test_out_of_order_date_reported(self):
+        history = (
+            "| 日期 | 版本 | Commit | 主题 |\n|---|---|---|---|\n"
+            "| 2026-10-07 | v5.4.0 | — | 基线 |\n"
+            "| 2026-09-28 | v5.0.0-fused | 5c292e9 | 基线 |\n"
+        )
+        self.assertEqual(
+            cd.check_history_date_order(history),
+            ["docs/VERSION_HISTORY_DETAILED.md: v5.0.0-fused dated 2026-09-28 is earlier than previous date 2026-10-07"],
+        )
+
+    def test_same_date_rows_allowed(self):
+        history = (
+            "| 日期 | 版本 | Commit | 主题 |\n|---|---|---|---|\n"
+            "| 2026-09-28 | v5.0.0-fused | 5c292e9 | 基线 |\n"
+            "| 2026-09-28 | v5.1.0-provenance | 6308fd9 | provenance |\n"
+        )
+        self.assertEqual(cd.check_history_date_order(history), [])
+
+    def test_repository_version_history_ascending(self):
+        history = (cd.ROOT / "docs/VERSION_HISTORY_DETAILED.md").read_text(encoding="utf-8")
+        self.assertEqual(cd.check_history_date_order(history), [])
+
+
 class RepositoryStatusTestCountTests(unittest.TestCase):
     def test_latest_count_matches_total(self):
         status = "- 检查一（`scripts/test_check_docs.py` 共 4 项测试）\n- 检查二（`scripts/test_check_docs.py` 共 6 项测试）\n"

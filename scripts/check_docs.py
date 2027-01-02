@@ -304,6 +304,18 @@ def check_history_detail_dates(version_history, history_dirs, root=ROOT):
     return errors
 
 
+def check_history_date_order(version_history):
+    errors = []
+    previous = None
+    for date_part, version in _detail_entries(version_history):
+        if previous is not None and date_part < previous:
+            errors.append(
+                f"docs/VERSION_HISTORY_DETAILED.md: {version} dated {date_part} is earlier than previous date {previous}"
+            )
+        previous = date_part
+    return errors
+
+
 def check_changelog_archives(changelog, history_dirs):
     errors = []
     entries = {}
@@ -506,6 +518,7 @@ def main():
     errors.extend(check_history_readme(history_readme, history_dirs))
     errors.extend(check_changelog_archives(changelog, history_dirs))
     errors.extend(check_history_detail_dates(version_history, history_dirs, ROOT))
+    errors.extend(check_history_date_order(version_history))
     release_readme = (ROOT / "releases/README.md").read_text(encoding="utf-8")
     errors.extend(check_release_readme(release_readme, history_dirs, release_dirs))
     docs_files = sorted(p.name for p in (ROOT / "docs").glob("*.md"))
